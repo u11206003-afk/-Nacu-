@@ -58,6 +58,7 @@ export default function Home() {
 
   if (!accepted) {
     return <main className="prologue">
+      <img className="cover-character" src="/nacu-character.png" alt="穿著日常便服、手持手機的 Nacu" />
       <section className="disclaimer" aria-labelledby="game-title">
         <p className="eyebrow">互動推理遊戲</p>
         <h1 id="game-title">名字留在海裡</h1>
@@ -77,6 +78,7 @@ export default function Home() {
       <button className="skip-opening" onClick={() => setOpeningCutscene(false)}>跳過開場動畫</button>
       <div className="opening-sun" aria-hidden="true">☀</div>
       <div className="opening-train" aria-hidden="true"><span>▰</span><i>・ ・ ・</i></div>
+      <img className="opening-character" src="/nacu-character.png" alt="Nacu 穿著便服站在海岸邊" />
       <div className="opening-phone" aria-hidden="true"><span>17%</span><b>？</b></div>
       <div className="opening-copy"><p>7 月 17 日・北上列車</p><h2>座位旁，留下了一支手機。</h2><small>螢幕亮著。沒有人回來拿。</small></div>
     </main>;
@@ -114,10 +116,10 @@ export default function Home() {
   const Calendar = () => <section className="app-page"><h2>行事曆</h2><article className="event"><b>6 月 20 日・回東岸部落</b><p>09:40　台北 → 台東</p><ul><li>陪家人處理阿嬤後事</li><li>整理老家</li><li>和阿姨確認土地文件</li></ul></article>{clueButton("calendar")}<article className="event"><b>6 月 24 日・園區資料</b><p>把說明會資料和老家文件放在一起比對。只是確認土地範圍，不先下結論。</p></article></section>;
 
   const Photos = () => <section className="app-page"><h2>相簿</h2><div className="photo-grid">
-    <button className="photo sea"><span>6/20</span><b>返鄉車票</b><small>台北 → 台東・09:40</small></button>
-    <div className="photo home"><span>6/21</span><b>海邊老家</b><small>屋子比記憶裡小，海還是一樣近。</small></div>
-    <div className="photo box"><span>6/22</span><b>藍色鐵盒</b><small>先分類，等阿姨回來。</small></div>
-    {returnSolved && <button className="photo brochure" onClick={() => addClue("brochure")}><span>6/23</span><b>園區公開簡報</b><small>如果承諾做得到，可以談。</small></button>}
+    <button className="photo sea"><img src="/album-ticket.png" alt="列車窗邊的返鄉車票"/><span>6/20</span><b>返鄉車票</b><small>台北 → 台東・09:40</small></button>
+    <div className="photo home"><img src="/album-home.png" alt="靠近海邊的老家"/><span>6/21</span><b>海邊老家</b><small>屋子比記憶裡小，海還是一樣近。</small></div>
+    <div className="photo box"><img src="/album-box.png" alt="裝有舊文件的鐵盒"/><span>6/22</span><b>舊鐵盒</b><small>先分類，等阿姨回來。</small></div>
+    {returnSolved && <button className="photo brochure" onClick={() => addClue("brochure")}><img src="/album-brochure.png" alt="園區簡報與土地文件"/><span>6/23</span><b>園區公開簡報</b><small>如果承諾做得到，可以談。</small></button>}
   </div>{clueButton("ticket")}{returnSolved && clueButton("brochure")}{pairSolved && <button className="document-thumb" onClick={() => setDocumentOpen(true)}><b>新索引：土地關係人同意文件</b><span>拍攝於 6 月 24 日・點擊查看</span></button>}</section>;
 
   const Tide = () => <section className="app-page tide-page"><p className="eyebrow">第一章</p><h2>陌生人的手機</h2><div className="progress"><span style={{width:`${progress/3*100}%`}} /></div><p>{progress}/3 個目標完成</p><ol><li className={clues.includes("identity") ? "done" : ""}>確認手機主人</li><li className={returnSolved ? "done" : ""}>找出她返鄉的原因</li><li className={pairSolved ? "done" : ""}>了解她原本對園區的態度</li></ol>
