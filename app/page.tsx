@@ -79,6 +79,7 @@ export default function Home() {
       <div className="opening-sun" aria-hidden="true">☀</div>
       <div className="opening-train" aria-hidden="true"><span>▰</span><i>・ ・ ・</i></div>
       <img className="opening-character" src="/nacu-character.png" alt="Nacu 穿著便服站在海岸邊" />
+      <figure className="opening-memory"><img src="/family-memory.png" alt="Nacu 與外婆在海邊老家整理家族照片"/><figcaption>她曾經有兩個名字，也曾經以為時間還很多。</figcaption></figure>
       <div className="opening-phone" aria-hidden="true"><span>17%</span><b>？</b></div>
       <div className="opening-copy"><p>7 月 17 日・北上列車</p><h2>座位旁，留下了一支手機。</h2><small>螢幕亮著。沒有人回來拿。</small></div>
     </main>;
