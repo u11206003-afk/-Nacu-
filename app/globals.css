@@ -117,6 +117,14 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 @media(max-width:680px){.ending-story article{grid-template-columns:1fr}.ending-story article img{height:190px}.ending-story>h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.c3-enter,.c3-result>button,.c4-result>button,.c5-result>button,.c6-result>button,.c7-ready>button,.action-guide-scroll{animation:none!important}}
 
+/* Strong question hierarchy, clickable five-second guidance, and centered story progress. */
+.v2-deduction>h2,.c2-reveal>h3,.c3-document>.paper+h3,.c4-case>h2,.c5-compare>h2,.c6-password>h2,.c7-chain>h2{font-weight:900!important;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+.v2-toast{z-index:90;cursor:pointer;animation:toastFade 5s linear forwards}
+.v2-toast:hover,.v2-toast:focus-visible{animation-play-state:paused}
+.story-dots{justify-content:center;margin:16px auto 4px}
+@keyframes toastFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.v2-toast{animation:none}}
+
 /* Mobile gameplay pass: contain artwork, simplify motion, and remove cramped multi-column layouts. */
 @media(max-width:600px){
   html,body{width:100%;max-width:100%;overflow-x:hidden}
