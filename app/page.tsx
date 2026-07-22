@@ -36,7 +36,6 @@ export default function Home() {
   const [chapter, setChapter] = useState(1);
   const [fragments, setFragments] = useState<string[]>([]);
   const [wordPick, setWordPick] = useState<CoastWord | null>(null);
-  const [meaningPick, setMeaningPick] = useState<string | null>(null);
   const [matches, setMatches] = useState<CoastWord[]>([]);
   const [languageHint, setLanguageHint] = useState(0);
   const [letterAnswer, setLetterAnswer] = useState<string | null>(null);
@@ -60,13 +59,13 @@ export default function Home() {
   };
 
   const inspectFragment = (id: string) => setFragments((old) => old.includes(id) ? old : [...old, id]);
-  const tryMatch = () => {
-    if (!wordPick || !meaningPick) return;
-    if (coastWords[wordPick] === meaningPick) {
+  const tryMatch = (meaning: string) => {
+    if (!wordPick) { setToast("請先點選左側的海岸阿美語詞。"); return; }
+    if (coastWords[wordPick] === meaning) {
       setMatches((old) => old.includes(wordPick) ? old : [...old, wordPick]);
-      setToast(`配對正確：${wordPick}／${meaningPick}`);
+      setToast(`連線成功：${wordPick}／${meaning}`);
     } else setToast("還差一點。回頭看信件上下文，答錯不扣分。 ");
-    setWordPick(null); setMeaningPick(null);
+    setWordPick(null);
   };
 
   const ChapterTwo = () => {
@@ -77,6 +76,8 @@ export default function Home() {
       "loma’ 是整封信反覆提到的地方；fawahan 是進出房屋的位置。",
       "答案依序是：家、窗戶、門、屋頂。配對後仍要完成最後推理。",
     ];
+    const wordOrder = Object.keys(coastWords) as CoastWord[];
+    const meaningOrder = ["門", "屋頂", "家", "窗戶"];
     return <main className="c2-shell">
       <header className="c2-header"><div><p>第二章</p><h1>外婆沒有寄出的信</h1></div><button onClick={() => setChapter(1)}>回看第一章</button></header>
       <section className="c2-story"><div><b>新檔案已解鎖</b><p>藍色鐵盒的夾層裡，有三張被海風吹皺的信紙。外婆用中文寫信，卻把幾個最重要的地方留成海岸阿美語。</p></div><span>{fragments.length}/3 信紙已查看</span></section>
@@ -89,12 +90,12 @@ export default function Home() {
         </section>
         <section className={`c2-puzzle ${canPair ? "ready" : "locked"}`}>
           <h2>族語詞義配對</h2>
-          <p>{canPair ? "先選一個海岸阿美語詞，再選中文意思。" : "查看全部信紙後開放"}</p>
+          <p>{canPair ? "先點左側族語，再點右側中文；正確答案會自動連線。" : "查看全部信紙後開放"}</p>
           <div className="c2-pair-grid">
-            <div>{(Object.keys(coastWords) as CoastWord[]).map((word) => <button disabled={!canPair || matches.includes(word)} className={wordPick === word ? "selected" : ""} onClick={() => setWordPick(word)} key={word}>{matches.includes(word) ? "✓ " : ""}{word}</button>)}</div>
-            <div>{["門", "屋頂", "家", "窗戶"].map((meaning) => <button disabled={!canPair || Object.entries(coastWords).some(([w,m]) => m === meaning && matches.includes(w as CoastWord))} className={meaningPick === meaning ? "selected" : ""} onClick={() => setMeaningPick(meaning)} key={meaning}>{meaning}</button>)}</div>
+            <div>{wordOrder.map((word) => <button disabled={!canPair || matches.includes(word)} className={wordPick === word ? "selected" : ""} onClick={() => setWordPick(word)} key={word}>{matches.includes(word) ? "● " : "○ "}{word}</button>)}</div>
+            <div className="c2-wire-area" aria-label={`${matches.length} 條配對連線`}>{matches.map((word) => { const from = wordOrder.indexOf(word); const to = meaningOrder.indexOf(coastWords[word]); const dy = (to - from) * 51; const length = Math.sqrt(70 * 70 + dy * dy); const angle = Math.atan2(dy, 70) * 180 / Math.PI; return <span key={word} style={{top:`${22 + from * 51}px`,width:`${length}px`,transform:`rotate(${angle}deg)`}}/>; })}</div>
+            <div>{meaningOrder.map((meaning) => <button disabled={!canPair || Object.entries(coastWords).some(([w,m]) => m === meaning && matches.includes(w as CoastWord))} onClick={() => tryMatch(meaning)} key={meaning}>{Object.entries(coastWords).some(([w,m]) => m === meaning && matches.includes(w as CoastWord)) ? "● " : "○ "}{meaning}</button>)}</div>
           </div>
-          <button className="c2-check" disabled={!wordPick || !meaningPick} onClick={tryMatch}>確認配對</button>
           <div className="c2-progress"><span style={{width:`${matches.length / 4 * 100}%`}}/><b>{matches.length}/4</b></div>
           <aside><b>需要提示嗎？</b><p>{languageHint ? languageHints[languageHint - 1] : "提示不扣分，也不會重設進度。"}</p><button onClick={() => setLanguageHint((n) => Math.min(3, n + 1))}>{languageHint < 3 ? `提示 ${languageHint + 1}` : "完整提示已顯示"}</button></aside>
         </section>
