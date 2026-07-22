@@ -59,8 +59,24 @@ export default function Home() {
   const [chapter5RecapStep, setChapter5RecapStep] = useState(0);
   const [videoClips, setVideoClips] = useState<string[]>([]);
   const [videoEvidence, setVideoEvidence] = useState<string[]>([]);
+  const [activeVideoClip, setActiveVideoClip] = useState("purpose");
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [chapter5Hint, setChapter5Hint] = useState(0);
   const [chapter5Solved, setChapter5Solved] = useState(false);
+  const [chapter6Recap, setChapter6Recap] = useState(true);
+  const [chapter6RecapStep, setChapter6RecapStep] = useState(0);
+  const [voiceParts, setVoiceParts] = useState<string[]>([]);
+  const [passwordOrder, setPasswordOrder] = useState<string[]>([]);
+  const [chapter6Hint, setChapter6Hint] = useState(0);
+  const [chapter6Solved, setChapter6Solved] = useState(false);
+  const [chapter7Recap, setChapter7Recap] = useState(true);
+  const [chapter7RecapStep, setChapter7RecapStep] = useState(0);
+  const [finalEvidence, setFinalEvidence] = useState<string[]>([]);
+  const [finalChain, setFinalChain] = useState<string[]>([]);
+  const [chapter7Hint, setChapter7Hint] = useState(0);
+  const [chapter7Solved, setChapter7Solved] = useState(false);
+  const [gameEnding, setGameEnding] = useState(false);
+  const [endingStep, setEndingStep] = useState(0);
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "!"}</span>
@@ -246,7 +262,12 @@ export default function Home() {
       { id: "sheet", time: "17:36", title: "工作人員收走表格", frame: "工作人員將紙張放進資料夾", transcript: "這只是出席確認，簽到後就可以領會議資料。", note: "表格頁首被資料夾遮住，無法確認文件名稱。" },
       { id: "summary", time: "24:05", title: "公司會後摘要", frame: "畫面切換成開發公司簡報", transcript: "本次會議完成部落諮詢，與會者一致同意園區開發。", note: "這句結論與 00:48 宣布的會議目的互相衝突。" },
     ];
-    const readClip = (id:string) => setVideoClips(old => old.includes(id) ? old : [...old,id]);
+    const activeClip = clips.find(clip => clip.id === activeVideoClip) || clips[0];
+    const readClip = (id:string) => {
+      setActiveVideoClip(id);
+      setVideoPlaying(true);
+      setVideoClips(old => old.includes(id) ? old : [...old,id]);
+    };
     const allClips = videoClips.length === clips.length;
     const toggleEvidence = (id:string) => setVideoEvidence(old => old.includes(id) ? old.filter(x => x !== id) : old.length < 2 ? [...old,id] : [old[1],id]);
     const checkVideo = () => {
@@ -275,17 +296,86 @@ export default function Home() {
         detail={!allClips ? `點擊時間軸上的片段，目前已查看 ${videoClips.length}/4。` : !chapter5Solved ? `選兩段發言後按下「比對逐字稿」，目前已選 ${videoEvidence.length}/2。` : "往下讀取 Nacu 藏在影片中的備註。"}
       />
       <section className="c5-video">
-        <div className="c5-screen"><div className="c5-stage"><span>東岸部落活動中心</span><i>▶</i><small>療癒文化園區說明會・原始檔</small></div><div className="c5-scan" /></div>
-        <div className="c5-progressbar"><span style={{width:`${Math.max(8, videoClips.length / 4 * 100)}%`}} /></div>
-        <p>任務：查看 Nacu 標記的四個時間點，公開版逐字稿可能刪除了關鍵發言。</p>
+        <div className={`c5-screen scene-${activeClip.id} ${videoPlaying ? "playing" : "paused"}`}>
+          <div className="c5-room"><div className="c5-projector"><span>療癒文化園區</span><b>{activeClip.time}</b></div><div className="c5-person speaker"><i/><i/><span>主持人</span></div><div className="c5-person elder"><i/><i/><span>長者</span></div><div className="c5-person staff"><i/><i/><span>工作人員</span><em>▤</em></div><div className="c5-audience"><i/><i/><i/><i/></div></div>
+          <div className="c5-video-meta"><b>REC ●　{activeClip.time}</b><span>東岸部落活動中心・原始檔</span></div>
+          <div className="c5-subtitle">{videoPlaying ? activeClip.transcript : "影片已暫停"}</div>
+          <div className="c5-scan" />
+        </div>
+        <div className="c5-controls"><button onClick={() => setVideoPlaying(!videoPlaying)}>{videoPlaying ? "Ⅱ 暫停" : "▶ 播放"}</button><b>{activeClip.time}</b><span>{activeClip.title}</span></div>
+        <div className="c5-progressbar"><span style={{width:activeClip.id === "purpose" ? "8%" : activeClip.id === "name" ? "34%" : activeClip.id === "sheet" ? "73%" : "96%"}} /></div>
+        <p>任務：切換下方四個時間點播放像素錄影，找出公開逐字稿刪除的關鍵發言。</p>
       </section>
       <section className="c5-clips">
-        {clips.map(clip => <button className={videoClips.includes(clip.id) ? "viewed" : ""} onClick={() => readClip(clip.id)} key={clip.id}><time>{clip.time}</time><div><b>{clip.title}</b><span>{clip.frame}</span>{videoClips.includes(clip.id) && <><blockquote>「{clip.transcript}」</blockquote><small>Nacu 的註記：{clip.note}</small></>}</div></button>)}
+        {clips.map(clip => <button className={`${videoClips.includes(clip.id) ? "viewed" : ""} ${activeVideoClip === clip.id ? "active" : ""}`} onClick={() => readClip(clip.id)} key={clip.id}><time>{clip.time}</time><div><b>{clip.title}</b><span>{clip.frame}</span>{videoClips.includes(clip.id) && <><blockquote>「{clip.transcript}」</blockquote><small>Nacu 的註記：{clip.note}</small></>}</div></button>)}
       </section>
       <section className={`c5-compare ${allClips ? "open" : "locked"}`}><h2>{allClips ? "哪兩段發言互相衝突？" : "查看全部片段後解鎖逐字稿比對"}</h2>{allClips && <><div>{clips.map(clip => <button className={videoEvidence.includes(clip.id) ? "selected" : ""} onClick={() => toggleEvidence(clip.id)} key={clip.id}>{videoEvidence.includes(clip.id) ? "✓" : "○"} {clip.time}・{clip.title}</button>)}</div><button className="c5-check" disabled={videoEvidence.length !== 2} onClick={checkVideo}>比對逐字稿</button></>}</section>
       <aside className="c5-hint"><b>需要提示嗎？</b><p>{chapter5Hint ? hints[chapter5Hint - 1] : "提示不扣分，也不會重設已查看的片段。"}</p><button onClick={() => setChapter5Hint(n => Math.min(3,n+1))}>{chapter5Hint < 3 ? `查看提示 ${chapter5Hint + 1}` : "完整提示已顯示"}</button></aside>
-      {chapter5Solved && <section className="c5-result"><p>推理成立</p><h2>「說明會」被改寫成了「同意會議」。</h2><p>開場明確宣布不表決、不取得土地同意；公司會後卻聲稱與會者一致同意。簽到名冊很可能在會後被當成同意名單使用。</p><div className="c5-hidden"><small>影片檔案備註・Nacu</small><b>如果我沒有回 lomaʼ，把原始檔交給記者。備份密碼在外婆留給我的名字裡。</b></div><p className="c5-cliff">新線索：解開 Nacu 族名中的提示，才能取得沒有被剪輯的完整備份。</p><button onClick={() => setToast("第五章完成。下一章將從 Nacu 的族名與外婆留下的語音中尋找備份密碼。")}>完成第五章</button></section>}
+      {chapter5Solved && <section className="c5-result"><p>推理成立</p><h2>「說明會」被改寫成了「同意會議」。</h2><p>開場明確宣布不表決、不取得土地同意；公司會後卻聲稱與會者一致同意。簽到名冊很可能在會後被當成同意名單使用。</p><div className="c5-hidden"><small>影片檔案備註・Nacu</small><b>如果我沒有回 lomaʼ，把原始檔交給記者。備份密碼在外婆留給我的語音裡，檔名是我的族名。</b></div><p className="c5-cliff">新線索：聽懂語音裡四個海岸阿美語詞彙的順序，才能取得完整備份。</p><button onClick={() => setChapter(6)}>進入第六章</button></section>}
       {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
+    </main>;
+  };
+
+  const ChapterSix = () => {
+    const parts = [
+      { id:"one", n:"01", text:"先從 lomaʼ 開始。", zh:"從『家』開始" },
+      { id:"two", n:"02", text:"抬頭看 sasingaran。", zh:"抬頭看『窗戶』" },
+      { id:"three", n:"03", text:"不要走 fawahan。", zh:"不要走『門』" },
+      { id:"four", n:"04", text:"真正的文件在 fadahong。", zh:"真正的文件在『屋頂』" },
+    ];
+    const words = ["fadahong","fawahan","lomaʼ","sasingaran"];
+    const meanings:Record<string,string> = {"lomaʼ":"家",sasingaran:"窗戶",fawahan:"門",fadahong:"屋頂"};
+    const listened = voiceParts.length === 4;
+    const addWord = (word:string) => {
+      if (!listened || chapter6Solved) return;
+      if (!passwordOrder.includes(word)) setPasswordOrder(old => [...old,word]);
+    };
+    const checkPassword = () => {
+      if (passwordOrder.join("|") === "lomaʼ|sasingaran|fawahan|fadahong") setChapter6Solved(true);
+      else { setToast("順序不對。請依 01～04 的語音內容排列；答錯不扣分。"); setPasswordOrder([]); }
+    };
+    const hints = ["先點擊 01～04，聽完四段語音並查看中文筆記。","密碼不是翻譯答案，而是語音中四個族語詞出現的先後順序。","依序點選 lomaʼ、sasingaran、fawahan、fadahong。"];
+    if (chapter6Recap) {
+      const bridge = [
+        {title:"原始錄影證明遭到改寫",text:"主持人開場說明不表決，公司卻在結尾宣稱一致同意。Nacu 保存的檔案足以證明逐字稿並不完整。"},
+        {title:"備份仍被密碼保護",text:"Nacu 把完整備份藏在加密資料夾，並留下以自己族名命名的外婆語音檔。"},
+        {title:"聽懂順序，而不是猜意思",text:"依序播放四段語音，利用第二章學過的海岸阿美語詞彙，排出密碼。提示不扣分。"},
+      ];
+      const card=bridge[chapter6RecapStep];
+      return <main className="story-brief c6-bridge"><button className="story-skip" onClick={()=>setChapter6Recap(false)}>跳過前情</button><section><p>第五章 → 第六章 · {chapter6RecapStep+1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter6RecapStep+1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter6RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={()=>chapter6RecapStep<2?setChapter6RecapStep(chapter6RecapStep+1):setChapter6Recap(false)}>{chapter6RecapStep<2?"繼續":"播放外婆語音"}</button></section></main>;
+    }
+    return <main className="c6-shell">
+      <header className="c6-header"><div><p>第六章</p><h1>名字裡的語音</h1></div><button onClick={()=>setChapter(5)}>返回第五章</button></header>
+      <ActionGuide done={chapter6Solved} title={!listened?"依序播放四段外婆語音":!chapter6Solved?"按照語音順序輸入族語密碼":"完整備份已解鎖"} detail={!listened?`點擊 01～04，目前已播放 ${voiceParts.length}/4。`:!chapter6Solved?`點擊下方族語詞排列密碼，目前輸入 ${passwordOrder.length}/4。`:"往下讀取 Nacu 最後保存的錄音與定位線索。"}/>
+      <section className="c6-player"><div className="c6-cassette"><b>NACU.wav</b><span>外婆的語音備忘</span><i>● REC</i></div><div className="c6-parts">{parts.map(part=><button className={voiceParts.includes(part.id)?"played":""} onClick={()=>setVoiceParts(old=>old.includes(part.id)?old:[...old,part.id])} key={part.id}><b>▶ {part.n}</b><span>{voiceParts.includes(part.id)?part.text:"點擊播放"}</span>{voiceParts.includes(part.id)&&<small>中文筆記：{part.zh}</small>}</button>)}</div></section>
+      <section className={`c6-password ${listened?"open":"locked"}`}><h2>{listened?"依照語音出現順序輸入密碼":"聽完四段語音後解鎖"}</h2><div className="c6-slots">{[0,1,2,3].map(i=><span key={i}>{passwordOrder[i]||"----"}<small>{passwordOrder[i]?meanings[passwordOrder[i]]:`第 ${i+1} 格`}</small></span>)}</div><div className="c6-words">{words.map(word=><button disabled={!listened||passwordOrder.includes(word)} onClick={()=>addWord(word)} key={word}>{word}<small>{meanings[word]}</small></button>)}</div><div className="c6-actions"><button onClick={()=>setPasswordOrder([])}>清除重排</button><button disabled={passwordOrder.length!==4} onClick={checkPassword}>解鎖備份</button></div></section>
+      <aside className="c6-hint"><b>需要提示嗎？</b><p>{chapter6Hint?hints[chapter6Hint-1]:"本章詞彙沿用第二章的海岸阿美語筆記；提示不扣分。"}</p><button onClick={()=>setChapter6Hint(n=>Math.min(3,n+1))}>{chapter6Hint<3?`查看提示 ${chapter6Hint+1}`:"完整提示已顯示"}</button></aside>
+      {chapter6Solved&&<section className="c6-result"><p>備份解鎖</p><h2>Nacu 的最後錄音恢復了。</h2><div className="c6-transcript"><small>7 月 17 日・00:02・背景音：大型冷凍機</small><b>Nacu：「你們把簽到名冊改成同意書，我已經留了備份。」</b><b>陌生男子：「把手機交出來。沒有人會知道妳還在東岸部落。」</b><span>系統辨識：貨車倒車聲、冷凍機警報、鐵捲門。定位附件指向「園區工程辦公室後方・停用漁貨冷藏庫」。</span></div><p>手機在 00:03 與手環分開，正好接在這段錄音之後。手機被帶往火車站，Nacu 則可能被留在冷藏庫。</p><button onClick={()=>setChapter(7)}>進入最終章</button></section>}
+      {toast&&<button className="v2-toast" onClick={()=>setToast("")}>{toast}<small>點擊關閉</small></button>}
+      <footer className="c6-note">族語內容為遊戲情境使用；正式發行前仍需由海岸阿美語使用者進行語境與發音校閱。</footer>
+    </main>;
+  };
+
+  const ChapterSeven = () => {
+    const evidence = [
+      {id:"forgery",n:"01",title:"偽造土地同意",text:"正本聲稱外婆親筆簽署，但住院紀錄證明她當天無法握筆。",role:"犯罪起點"},
+      {id:"meeting",n:"02",title:"改寫說明會紀錄",text:"開場明說不表決，會後摘要卻宣稱與會者一致同意。",role:"造假方法"},
+      {id:"phone",n:"03",title:"製造北上假路線",text:"手環留在外婆老家海岸，只有手機出現在北上列車。",role:"掩飾失蹤"},
+      {id:"location",n:"04",title:"冷藏庫定位附件",text:"錄音中的冷凍機與定位附件，共同指向園區辦公室後方冷藏庫。",role:"Nacu 下落"},
+    ];
+    const allEvidence=finalEvidence.length===4;
+    const addChain=(id:string)=>{if(allEvidence&&!finalChain.includes(id)&&!chapter7Solved)setFinalChain(old=>[...old,id]);};
+    const checkChain=()=>{if(finalChain.join("|")==="forgery|meeting|phone|location")setChapter7Solved(true);else{setToast("證據鏈順序不完整：先說明犯罪起點，再接造假方法、掩飾手法與 Nacu 下落。");setFinalChain([]);}};
+    const hints=["先逐一打開四張總結證據卡。","證據鏈應回答：為什麼犯案、怎麼造假、如何掩飾、Nacu 在哪裡。","正確順序：偽造同意 → 改寫會議 → 手機假路線 → 冷藏庫定位。"];
+    if(chapter7Recap){const bridge=[{title:"完整備份已解鎖",text:"外婆語音中的族語順序打開了資料夾，Nacu 的最後錄音與定位附件都已恢復。"},{title:"四條線索終於連在一起",text:"偽造簽名、改寫說明會、手機假路線與冷藏庫定位，不再是彼此分離的事件。"},{title:"建立可以行動的證據鏈",text:"依照犯罪發生的邏輯排列四項證據，再同步交給警方、法律協助者與記者。"}];const card=bridge[chapter7RecapStep];return <main className="story-brief recap c7-bridge"><button className="story-skip" onClick={()=>setChapter7Recap(false)}>跳過前情</button><section><p>第六章 → 最終章 · {chapter7RecapStep+1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter7RecapStep+1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter7RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={()=>chapter7RecapStep<2?setChapter7RecapStep(chapter7RecapStep+1):setChapter7Recap(false)}>{chapter7RecapStep<2?"繼續":"建立最終證據鏈"}</button></section></main>}
+    return <main className="c7-shell">
+      <header className="c7-header"><div><p>第七章・最終章</p><h1>名字留在海裡</h1></div><button onClick={()=>setChapter(6)}>返回第六章</button></header>
+      <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"按下『同步送出證據』進入結局。"} action={chapter7Solved?"同步送出證據":undefined} onAction={chapter7Solved?()=>setGameEnding(true):undefined}/>
+      <section className="c7-board"><h2>案件總結</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>old.includes(item.id)?old:[...old,item.id]);addChain(item.id)}} key={item.id}><i>{item.n}</i><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
+      <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:`步驟 ${i+1}`}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.n}・{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
+      <aside className="c7-hint"><b>需要提示嗎？</b><p>{chapter7Hint?hints[chapter7Hint-1]:"答錯不扣分；提示會逐步說明證據鏈的邏輯。"}</p><button onClick={()=>setChapter7Hint(n=>Math.min(3,n+1))}>{chapter7Hint<3?`查看提示 ${chapter7Hint+1}`:"完整提示已顯示"}</button></aside>
+      {chapter7Solved&&<section className="c7-ready"><p>最終推理成立</p><h2>這不是單一份錯誤文件，而是一條完整的犯罪行動。</h2><p>土地同意遭偽造，說明會紀錄被改寫；Nacu 發現後受到控制，手機則被放上北上列車製造離開台東的假象。定位附件指向工程辦公室後方冷藏庫。</p><button onClick={()=>setGameEnding(true)}>同步送出證據</button></section>}
+      {toast&&<button className="v2-toast" onClick={()=>setToast("")}>{toast}<small>點擊關閉</small></button>}
     </main>;
   };
 
@@ -293,6 +383,11 @@ export default function Home() {
   if (chapter === 3) return <ChapterThree/>;
   if (chapter === 4) return <ChapterFour/>;
   if (chapter === 5) return <ChapterFive/>;
+  if (chapter === 6) return <ChapterSix/>;
+  if (chapter === 7) {
+    if(gameEnding){const endings=[{tag:"00:31・證據送出",title:"三個收件人同時收到檔案",text:"警方取得冷藏庫定位；法律協助者保存土地文件；記者收到未剪輯的說明會錄影。任何一方都無法單獨讓證據消失。"},{tag:"01:08・停用漁貨冷藏庫",title:"鐵捲門被打開",text:"Nacu 被發現困在內側辦公間，意識清楚但十分虛弱。救護人員將她送醫，警方封鎖現場並帶走相關人員調查。"},{tag:"三個月後・東岸部落",title:"土地審查暫停",text:"檢方調查偽造文書與妨害自由等事證；開發案停止審查。是否重新討論土地利用，由部落成員依正式程序共同決定。"},{tag:"結局・名字留在海裡",title:"Nacu 回到外婆老家",text:"她第一次在公開場合同時說出自己的漢名與族名。名字沒有替她決定身分，卻成為外婆留下的一條路，讓她重新找到回家的方向。"}];const card=endings[endingStep];return <main className="game-ending"><button className="story-skip" onClick={()=>setEndingStep(3)}>跳至結局</button><section><p>{card.tag}</p><img src={endingStep===3?"/nacu-character.png":"/family-memory.png"} alt={endingStep===3?"穿著便服的 Nacu":"東岸部落海邊記憶"}/><h1>{card.title}</h1><p>{card.text}</p><div className="story-dots">{endings.map((_,i)=><i className={i===endingStep?"on":""} key={i}/>)}</div>{endingStep<3?<button onClick={()=>setEndingStep(endingStep+1)}>繼續</button>:<><blockquote>本作人物、部落、公司與案件皆為虛構。文化與土地議題不以單一結局代替真實社群的多元立場。</blockquote><button onClick={()=>{setGameEnding(false);setEndingStep(0);setChapter(1)}}>回到遊戲開頭</button></>}</section></main>}
+    return <ChapterSeven/>;
+  }
 
   if (!started) return <main className="v2-cover">
     <img src="/nacu-character.png" alt="穿著便服的 Nacu" />
