@@ -87,7 +87,7 @@ export default function Home() {
 
   const scrollToStep = (selector:string) => window.setTimeout(() => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
   const showStepToast = (message:string, selector = "") => { setToast(message); setToastTarget(selector); };
-  const openToastTarget = () => { if (toastTarget === ".v2-mission") { setActive("home"); setPhoto(null); setThread(null); } if (toastTarget) scrollToStep(toastTarget); setToast(""); setToastTarget(""); };
+  const openToastTarget = () => { if (toastTarget === ".v2-side-next") { setActive("home"); setPhoto(null); setThread(null); } if (toastTarget) scrollToStep(toastTarget); setToast(""); setToastTarget(""); };
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "💡"}</span>
@@ -102,7 +102,7 @@ export default function Home() {
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
       setClues((old) => [...old, id]);
-      showStepToast(`已加入線索：${clueNames[id]}。點擊回主畫面查看下一步`, ".v2-mission");
+      showStepToast(`已加入線索：${clueNames[id]}。點擊查看目標任務的下一步`, ".v2-side-next");
     } else setToast("這項線索已經記錄過了");
   };
 
@@ -443,8 +443,7 @@ export default function Home() {
 
   const go = (app: App) => { setActive(app); setThread(null); setToast(""); };
 
-  const HomeScreen = () => {
-    const next = !clues.includes("hospital")
+  const chapterOneNext = !clues.includes("hospital")
       ? { title: "查看媽媽的聊天室", detail: "訊息裡提到外婆住院時的手部狀況。", app: "messages" as App }
       : !clues.includes("return")
       ? { title: "查看相簿中的車票", detail: "打開照片並把返鄉日期加入線索。", app: "photos" as App }
@@ -453,10 +452,9 @@ export default function Home() {
       : !clues.includes("date")
       ? { title: "查看行事曆的簽署日期", detail: "把文件日期加入線索，完成時間矛盾。", app: "calendar" as App }
       : { title: "前往備忘錄進行推理", detail: "四項線索已齊全，可以回答第一章問題。", app: "notes" as App };
+  const HomeScreen = () => {
     return <>
-    <div className="v2-lock"><small>7 月 17 日　00:17</small><b>Nacu 的手機</b><span>電量不足，但仍能操作。</span></div>
-    <div className="v2-mission"><b>目前任務</b><span>找出 Nacu 為什麼回到東岸部落</span><i>{clues.length}/4 線索</i></div>
-    <ActionGuide title={next.title} detail={next.detail} action="帶我前往" onAction={() => go(next.app)} />
+    <div className="v2-lock"><small>7 月 17 日・星期四</small><b>00:17</b><span>Nacu 的手機・電量 17%</span></div>
     <div className="v2-apps">
       <button onClick={() => go("messages")}><i>●</i><b>訊息</b><span>2 個聊天室</span></button>
       <button onClick={() => go("photos")}><i>▧</i><b>相簿</b><span>3 張照片</span></button>
@@ -464,7 +462,6 @@ export default function Home() {
       <button onClick={() => go("notes")}><i>?</i><b>推理板</b><span>{ready ? "可以推理" : "尚缺線索"}</span></button>
       <button onClick={() => go("case")}><i>i</i><b>案件筆記</b><span>前情與人物關係</span></button>
     </div>
-    <div className="v2-hint"><b>卡住了嗎？</b><p>{hint ? hints[hint - 1] : "提示會逐步變明確，不會直接扣分。"}</p><button onClick={() => setHint((n) => Math.min(3, n + 1))}>{hint < 3 ? `查看提示 ${hint + 1}` : "已顯示完整提示"}</button></div>
   </>;
   };
 
@@ -493,7 +490,7 @@ export default function Home() {
       <div className="v2-screen">{active !== "home" && <button className="v2-back" onClick={() => go("home")}>‹ 主畫面</button>}{active === "home" ? <HomeScreen/> : active === "messages" ? <Messages/> : active === "photos" ? <Photos/> : active === "calendar" ? <Calendar/> : active === "case" ? <CaseNotes/> : <Notes/>}</div>
       <footer><button onClick={() => go("home")} aria-label="回到主畫面" /></footer>
     </div>
-    <aside className="v2-side"><p>第一章</p><h1>她為什麼回來？</h1><span>透過訊息、照片與日期，重建 Nacu 失蹤前的行動。</span><div><b>{clues.length}/4</b> 線索已找到</div><button onClick={() => go("notes")}>打開推理板</button></aside>
+    <aside className="v2-side"><p>第一章・目標任務</p><h1>她為什麼回來？</h1><span>透過訊息、照片與日期，重建 Nacu 失蹤前的行動。</span><div className="v2-side-next"><small>現在要做</small><b>{chapterOneNext.title}</b><p>{chapterOneNext.detail}</p><button onClick={() => go(chapterOneNext.app)}>帶我前往 →</button></div><div className="v2-side-progress"><b>{clues.length}/4</b> 線索已找到</div>{ready&&<button onClick={() => go("notes")}>打開推理板</button>}</aside>
     {toast && <button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
     {photo && <div className="v2-overlay" onClick={() => setPhoto(null)}><section className="v2-photo-view" onClick={(e) => e.stopPropagation()}><button className="v2-x" onClick={() => setPhoto(null)}>×</button><img src={photos[photo].src} alt={photos[photo].title}/><div><span>{photos[photo].date}</span><h2>{photos[photo].title}</h2><p>{photos[photo].caption}</p>{photo === "ticket" && <button className="v2-clue" onClick={() => addClue("return")}>{clues.includes("return") ? "✓ 已記錄返鄉日期" : "+ 記錄車票日期"}</button>}{photo === "box" && <button className="v2-clue" onClick={() => addClue("box")}>{clues.includes("box") ? "✓ 已記錄鐵盒" : "+ 調查藍色鐵盒"}</button>}{photo === "home" && <p className="v2-flavour">照片背面寫著：「名字不能只留在海裡。」</p>}</div></section></div>}
     {boardOpen && <div className="v2-overlay"><section className="v2-deduction"><button className="v2-x" onClick={() => { setBoardOpen(false); setAnswer(null); }}>×</button><p>時間線推理</p><h2>哪一項最能證明同意書有問題？</h2><div className="v2-timeline"><span>6/12<br/>同意書簽署</span><i>→</i><span>6/18<br/>外婆無法握筆</span><i>→</i><span>6/20<br/>Nacu 返鄉</span></div>{[["A","Nacu 從台北回台東"],["B","簽署時外婆已住院且無法握筆"],["C","老家靠近海邊"]].map(([id, text]) => <button className="v2-choice" key={id} onClick={() => {setAnswer(id);if(id==="B"){showStepToast("答對了！點擊前往「查看新訊息」","#chapter1-next");scrollToStep("#chapter1-next");}}}><b>{id}</b>{text}</button>)}{answer && answer !== "B" && <p className="v2-wrong">這是真實線索，但無法直接證明簽名有問題。再比較簽署日期與外婆的身體狀況。</p>}{answer === "B" && <div className="v2-correct"><b>推理成立</b><p>6 月 12 日，外婆已住院且無法握筆；同意書上的簽名很可能不是她本人所簽。</p><button id="chapter1-next" onClick={() => setEnding(true)}>查看新訊息</button></div>}</section></div>}
