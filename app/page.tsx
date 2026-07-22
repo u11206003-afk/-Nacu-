@@ -55,6 +55,12 @@ export default function Home() {
   const [chapter4Answer, setChapter4Answer] = useState<string | null>(null);
   const [chapter4Hint, setChapter4Hint] = useState(0);
   const [chapter4Solved, setChapter4Solved] = useState(false);
+  const [chapter5Recap, setChapter5Recap] = useState(true);
+  const [chapter5RecapStep, setChapter5RecapStep] = useState(0);
+  const [videoClips, setVideoClips] = useState<string[]>([]);
+  const [videoEvidence, setVideoEvidence] = useState<string[]>([]);
+  const [chapter5Hint, setChapter5Hint] = useState(0);
+  const [chapter5Solved, setChapter5Solved] = useState(false);
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "!"}</span>
@@ -183,8 +189,8 @@ export default function Home() {
   const ChapterFour = () => {
     const records = [
       { id: "draft", time: "23:41", icon: "✎", title: "未送出的草稿", text: "我拿到正本了。明早回 lomaʼ，再把事情說清楚。", note: "Nacu 當時仍打算回家，沒有計畫搭夜車北上。" },
-      { id: "tower", time: "23:58", icon: "⌁", title: "海岸基地台紀錄", text: "手機最後一次由東岸部落海岸基地台傳送資料。", note: "位置在老家附近，距離火車站約 34 分鐘車程。" },
-      { id: "watch", time: "00:03", icon: "♥", title: "手環中斷紀錄", text: "Nacu 的手環與手機失去連線，最後同步地點仍在海岸。", note: "手環留在她身上；此後手機開始單獨移動。" },
+      { id: "tower", time: "23:58", icon: "⌁", title: "東岸部落基地台紀錄", text: "手機最後一次由『東岸部落・外婆老家海岸』基地台傳送資料。", note: "定位點就在外婆老家附近，距離火車站約 34 分鐘車程。" },
+      { id: "watch", time: "00:03", icon: "♥", title: "手環中斷紀錄", text: "Nacu 的手環與手機失去連線；最後同步地點是『東岸部落・外婆老家海岸』。", note: "手環留在 Nacu 身上；此後只有手機往火車站移動。" },
       { id: "train", time: "00:17", icon: "▣", title: "列車藍牙紀錄", text: "手機自動連上北上列車第 6 車廂的公共裝置。", note: "找到手機的位置，不一定就是 Nacu 的位置。" },
     ];
     const inspect = (id:string) => setLocationRecords(old => old.includes(id) ? old : [...old,id]);
@@ -196,7 +202,7 @@ export default function Home() {
     const hints = [
       "先依時間讀完四張紀錄卡；每張卡下方都有調查註記。",
       "比較 00:03 的手環中斷位置與 00:17 的手機位置。",
-      "Nacu 與手機在海岸分開；只有手機繼續前往北上列車。",
+      "Nacu 與手機在東岸部落的外婆老家海岸分開；只有手機繼續前往北上列車。",
     ];
     if (chapter4Recap) {
       const bridge = [
@@ -222,13 +228,63 @@ export default function Home() {
         <h2>{allRead ? "選擇最合理的推論" : "讀完四筆紀錄後解鎖推理"}</h2>
         {allRead && <div className="c4-choices">
           <button className={chapter4Answer === "voluntary" ? "picked" : ""} onClick={() => submit("voluntary")}><b>A</b>Nacu 自願搭上北上列車，手環只是沒電</button>
-          <button className={chapter4Answer === "planted" ? "picked" : ""} onClick={() => submit("planted")}><b>B</b>手機在海岸與 Nacu 分開，之後被人刻意帶上列車</button>
+          <button className={chapter4Answer === "planted" ? "picked" : ""} onClick={() => submit("planted")}><b>B</b>手機在東岸部落外婆老家附近與 Nacu 分開，之後被人刻意帶上列車</button>
           <button className={chapter4Answer === "error" ? "picked" : ""} onClick={() => submit("error")}><b>C</b>所有定位紀錄都只是系統誤差，無法推論</button>
         </div>}
         {chapter4Answer && chapter4Answer !== "planted" && <p className="c4-wrong">再比對 00:03 與 00:17：兩件隨身裝置為什麼出現在不同地點？答錯不扣分，可以重選。</p>}
       </section>
       <aside className="c4-hint"><b>需要提示嗎？</b><p>{chapter4Hint ? hints[chapter4Hint - 1] : "提示會逐步變明確，不扣分。"}</p><button onClick={() => setChapter4Hint(n => Math.min(3,n+1))}>{chapter4Hint < 3 ? `查看提示 ${chapter4Hint + 1}` : "完整提示已顯示"}</button></aside>
-      {chapter4Solved && <section className="c4-result"><p>推理成立</p><h2>北上列車是一條假路線。</h2><p>00:03，Nacu 與手機在海岸分開；十四分鐘後，只有手機出現在列車上。有人利用手機製造「她已離開台東」的假象。</p><div className="c4-audio"><span>恢復的錄音 · 00:01</span><b>海浪聲……車門聲……「正本不是唯一一份。」</b><i>PLAY ▮▮▮▮▯</i></div><p className="c4-cliff">案件筆記更新：Nacu 最後仍在東岸部落附近。另一份文件，可能藏在開發公司的說明會錄影裡。</p><button onClick={() => setToast("第四章完成。下一章將調查療癒文化園區的部落說明會。")}>完成第四章</button></section>}
+      {chapter4Solved && <section className="c4-result"><p>推理成立</p><h2>北上列車是一條假路線。</h2><p>00:03，Nacu 與手機在「東岸部落・外婆老家海岸」分開；十四分鐘後，只有手機出現在列車上。有人利用手機製造「她已離開台東」的假象。</p><div className="c4-audio"><span>恢復的錄音 · 00:01</span><b>海浪聲……車門聲……「正本不是唯一一份。」</b><i>PLAY ▮▮▮▮▯</i></div><p className="c4-cliff">案件筆記更新：Nacu 最後仍在東岸部落外婆老家附近。另一份文件，可能藏在開發公司的說明會錄影裡。</p><button onClick={() => setChapter(5)}>進入第五章</button></section>}
+      {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
+    </main>;
+  };
+
+  const ChapterFive = () => {
+    const clips = [
+      { id: "purpose", time: "00:48", title: "主持人說明會議目的", frame: "主持人站在投影幕前", transcript: "今天只是介紹園區規劃、收集問題，不是表決，也不會在現場取得土地同意。", note: "原始錄影有這句話；公司公開版逐字稿沒有收錄。" },
+      { id: "name", time: "08:12", title: "長者詢問名冊", frame: "鏡頭轉向第一排座位", transcript: "為什麼還沒說明，紙上就已經印好我們的名字？", note: "畫面右下角可見一張預先列印姓名的表格。" },
+      { id: "sheet", time: "17:36", title: "工作人員收走表格", frame: "工作人員將紙張放進資料夾", transcript: "這只是出席確認，簽到後就可以領會議資料。", note: "表格頁首被資料夾遮住，無法確認文件名稱。" },
+      { id: "summary", time: "24:05", title: "公司會後摘要", frame: "畫面切換成開發公司簡報", transcript: "本次會議完成部落諮詢，與會者一致同意園區開發。", note: "這句結論與 00:48 宣布的會議目的互相衝突。" },
+    ];
+    const readClip = (id:string) => setVideoClips(old => old.includes(id) ? old : [...old,id]);
+    const allClips = videoClips.length === clips.length;
+    const toggleEvidence = (id:string) => setVideoEvidence(old => old.includes(id) ? old.filter(x => x !== id) : old.length < 2 ? [...old,id] : [old[1],id]);
+    const checkVideo = () => {
+      if (videoEvidence.includes("purpose") && videoEvidence.includes("summary")) setChapter5Solved(true);
+      else { setToast("這兩段還不能直接證明會議結論遭到改寫。請找內容彼此衝突的開場與結尾。"); setVideoEvidence([]); }
+    };
+    const hints = [
+      "先點擊四個時間點，讀取原始錄影逐字內容與調查註記。",
+      "比較主持人在會議開場說『不會做什麼』，以及公司結尾宣稱『已經完成什麼』。",
+      "請選 00:48『不是表決』與 24:05『一致同意』。",
+    ];
+    if (chapter5Recap) {
+      const bridge = [
+        { title: "Nacu 沒有上火車", text: "手環停在東岸部落外婆老家附近，手機卻單獨出現在北上列車。那支手機是用來誤導調查的。" },
+        { title: "錄音裡的第二份證據", text: "恢復的錄音中，有人說：『正本不是唯一一份。』Nacu 曾下載開發公司的部落說明會原始錄影。" },
+        { title: "檢查被刪掉的內容", text: "公開逐字稿只有會後結論。你必須逐段查看原始錄影，找出哪兩段話不可能同時成立。" },
+      ];
+      const card = bridge[chapter5RecapStep];
+      return <main className="story-brief recap c5-bridge"><button className="story-skip" onClick={() => setChapter5Recap(false)}>跳過前情</button><section><p>第四章 → 第五章 · {chapter5RecapStep + 1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter5RecapStep + 1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter5RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={() => chapter5RecapStep < 2 ? setChapter5RecapStep(chapter5RecapStep + 1) : setChapter5Recap(false)}>{chapter5RecapStep < 2 ? "繼續" : "開啟原始錄影"}</button></section></main>;
+    }
+    return <main className="c5-shell">
+      <header className="c5-header"><div><p>第五章</p><h1>被剪掉的同意</h1></div><button onClick={() => setChapter(4)}>返回第四章</button></header>
+      <ActionGuide
+        done={chapter5Solved}
+        title={!allClips ? "逐一查看四個錄影時間點" : !chapter5Solved ? "選出互相衝突的兩段發言" : "會議紀錄遭改寫的證據已成立"}
+        detail={!allClips ? `點擊時間軸上的片段，目前已查看 ${videoClips.length}/4。` : !chapter5Solved ? `選兩段發言後按下「比對逐字稿」，目前已選 ${videoEvidence.length}/2。` : "往下讀取 Nacu 藏在影片中的備註。"}
+      />
+      <section className="c5-video">
+        <div className="c5-screen"><div className="c5-stage"><span>東岸部落活動中心</span><i>▶</i><small>療癒文化園區說明會・原始檔</small></div><div className="c5-scan" /></div>
+        <div className="c5-progressbar"><span style={{width:`${Math.max(8, videoClips.length / 4 * 100)}%`}} /></div>
+        <p>任務：查看 Nacu 標記的四個時間點，公開版逐字稿可能刪除了關鍵發言。</p>
+      </section>
+      <section className="c5-clips">
+        {clips.map(clip => <button className={videoClips.includes(clip.id) ? "viewed" : ""} onClick={() => readClip(clip.id)} key={clip.id}><time>{clip.time}</time><div><b>{clip.title}</b><span>{clip.frame}</span>{videoClips.includes(clip.id) && <><blockquote>「{clip.transcript}」</blockquote><small>Nacu 的註記：{clip.note}</small></>}</div></button>)}
+      </section>
+      <section className={`c5-compare ${allClips ? "open" : "locked"}`}><h2>{allClips ? "哪兩段發言互相衝突？" : "查看全部片段後解鎖逐字稿比對"}</h2>{allClips && <><div>{clips.map(clip => <button className={videoEvidence.includes(clip.id) ? "selected" : ""} onClick={() => toggleEvidence(clip.id)} key={clip.id}>{videoEvidence.includes(clip.id) ? "✓" : "○"} {clip.time}・{clip.title}</button>)}</div><button className="c5-check" disabled={videoEvidence.length !== 2} onClick={checkVideo}>比對逐字稿</button></>}</section>
+      <aside className="c5-hint"><b>需要提示嗎？</b><p>{chapter5Hint ? hints[chapter5Hint - 1] : "提示不扣分，也不會重設已查看的片段。"}</p><button onClick={() => setChapter5Hint(n => Math.min(3,n+1))}>{chapter5Hint < 3 ? `查看提示 ${chapter5Hint + 1}` : "完整提示已顯示"}</button></aside>
+      {chapter5Solved && <section className="c5-result"><p>推理成立</p><h2>「說明會」被改寫成了「同意會議」。</h2><p>開場明確宣布不表決、不取得土地同意；公司會後卻聲稱與會者一致同意。簽到名冊很可能在會後被當成同意名單使用。</p><div className="c5-hidden"><small>影片檔案備註・Nacu</small><b>如果我沒有回 lomaʼ，把原始檔交給記者。備份密碼在外婆留給我的名字裡。</b></div><p className="c5-cliff">新線索：解開 Nacu 族名中的提示，才能取得沒有被剪輯的完整備份。</p><button onClick={() => setToast("第五章完成。下一章將從 Nacu 的族名與外婆留下的語音中尋找備份密碼。")}>完成第五章</button></section>}
       {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
     </main>;
   };
@@ -236,6 +292,7 @@ export default function Home() {
   if (chapter === 2) return <ChapterTwo/>;
   if (chapter === 3) return <ChapterThree/>;
   if (chapter === 4) return <ChapterFour/>;
+  if (chapter === 5) return <ChapterFive/>;
 
   if (!started) return <main className="v2-cover">
     <img src="/nacu-character.png" alt="穿著便服的 Nacu" />
