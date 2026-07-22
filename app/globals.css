@@ -151,6 +151,13 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
   .v2-side:before{content:"目標任務・即時更新";display:block;margin:-25px -25px 18px;padding:12px 16px;background:#173b46;color:#fff4cf;font-weight:900}
 }
 
+/* Wide screens: keep the phone on the true horizontal center line. */
+@media(min-width:1300px){
+  .v2-shell{grid-template-columns:minmax(390px,500px);justify-content:center;padding:38px 24px 28px}
+  .v2-phone{grid-column:1}
+  .v2-side{position:fixed;right:4vw;top:38px;width:min(390px,22vw);z-index:12}
+}
+
 /* Meeting transcript rendered as a paper evidence sheet with highlighter marks. */
 .c5-clips{position:relative;padding:42px 30px 30px!important;border:4px solid #173b46;background:repeating-linear-gradient(#fffdf4 0 31px,#c8dde0 31px 33px)!important;box-shadow:8px 8px 0 #e6755d!important}
 .c5-clips:before{content:"原始錄影逐字稿・點擊段落同步播放畫面";position:absolute;left:25px;top:12px;color:#a64f39;font-weight:900;letter-spacing:.04em}
