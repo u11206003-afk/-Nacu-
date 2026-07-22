@@ -49,6 +49,12 @@ export default function Home() {
   const [chapter3Solved, setChapter3Solved] = useState(false);
   const [chapter3Recap, setChapter3Recap] = useState(true);
   const [chapter3RecapStep, setChapter3RecapStep] = useState(0);
+  const [chapter4Recap, setChapter4Recap] = useState(true);
+  const [chapter4RecapStep, setChapter4RecapStep] = useState(0);
+  const [locationRecords, setLocationRecords] = useState<string[]>([]);
+  const [chapter4Answer, setChapter4Answer] = useState<string | null>(null);
+  const [chapter4Hint, setChapter4Hint] = useState(0);
+  const [chapter4Solved, setChapter4Solved] = useState(false);
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "!"}</span>
@@ -169,13 +175,67 @@ export default function Home() {
         <section className={`c3-document ${readyToCompare ? "open" : "locked"}`}><h2>{readyToCompare ? "找到：園區同意書正本" : "文件尚未找到"}</h2>{!readyToCompare ? <p>完成屋頂調查後才能查看。</p> : <><div className="paper"><p>東岸療癒文化園區</p><h3>土地使用同意書</h3><span>簽署日期：6 月 12 日</span><span>地主簽名：余阿美</span><b>附註：本人親筆簽署</b></div><h3>選出互相矛盾的兩項證據</h3><div className="c3-evidence">{[["signature","正本註明：外婆親筆簽署"],["hospital","病歷：6 月 12 日已住院，右手無法握筆"],["ticket","車票：Nacu 於 6 月 20 日抵達台東"],["photo","照片：老家靠近海邊"]].map(([id,text])=><button className={conflicts.includes(id)?"selected":""} onClick={()=>toggleConflict(id)} key={id}>{conflicts.includes(id)?"✓ ":"○ "}{text}</button>)}</div><button className="c3-check" disabled={conflicts.length!==2} onClick={checkConflict}>確認矛盾</button></>}</section>
       </div>
       <aside className="c3-hint"><b>提示</b><p>{chapter3Hint ? hints[chapter3Hint-1] : "提示不扣分。"}</p><button onClick={()=>setChapter3Hint(n=>Math.min(3,n+1))}>{chapter3Hint<3?`查看提示 ${chapter3Hint+1}`:"完整提示已顯示"}</button></aside>
-      {chapter3Solved && <section className="c3-result"><p>推理成立</p><h2>正本證明「親筆簽署」，病歷卻證明外婆當天無法握筆。</h2><p>這不是行政疏失，而是有人刻意製造了一份能通過審查的同意書。</p><div className="c3-alert"><small>陌生號碼 · 00:46</small><b>妳找到屋頂裡的東西了，對吧？</b></div><button onClick={()=>setToast("第三章完成。下一章將調查訊息來源與 Nacu 的最後位置。")}>完成第三章</button></section>}
+      {chapter3Solved && <section className="c3-result"><p>推理成立</p><h2>正本證明「親筆簽署」，病歷卻證明外婆當天無法握筆。</h2><p>這不是行政疏失，而是有人刻意製造了一份能通過審查的同意書。</p><div className="c3-alert"><small>陌生號碼 · 00:46</small><b>妳找到屋頂裡的東西了，對吧？</b></div><button onClick={()=>setChapter(4)}>進入第四章</button></section>}
+      {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
+    </main>;
+  };
+
+  const ChapterFour = () => {
+    const records = [
+      { id: "draft", time: "23:41", icon: "✎", title: "未送出的草稿", text: "我拿到正本了。明早回 lomaʼ，再把事情說清楚。", note: "Nacu 當時仍打算回家，沒有計畫搭夜車北上。" },
+      { id: "tower", time: "23:58", icon: "⌁", title: "海岸基地台紀錄", text: "手機最後一次由東岸部落海岸基地台傳送資料。", note: "位置在老家附近，距離火車站約 34 分鐘車程。" },
+      { id: "watch", time: "00:03", icon: "♥", title: "手環中斷紀錄", text: "Nacu 的手環與手機失去連線，最後同步地點仍在海岸。", note: "手環留在她身上；此後手機開始單獨移動。" },
+      { id: "train", time: "00:17", icon: "▣", title: "列車藍牙紀錄", text: "手機自動連上北上列車第 6 車廂的公共裝置。", note: "找到手機的位置，不一定就是 Nacu 的位置。" },
+    ];
+    const inspect = (id:string) => setLocationRecords(old => old.includes(id) ? old : [...old,id]);
+    const allRead = locationRecords.length === records.length;
+    const submit = (id:string) => {
+      setChapter4Answer(id);
+      if (id === "planted") setChapter4Solved(true);
+    };
+    const hints = [
+      "先依時間讀完四張紀錄卡；每張卡下方都有調查註記。",
+      "比較 00:03 的手環中斷位置與 00:17 的手機位置。",
+      "Nacu 與手機在海岸分開；只有手機繼續前往北上列車。",
+    ];
+    if (chapter4Recap) {
+      const bridge = [
+        { title: "正本揭開造假", text: "屋頂下的文件與住院紀錄互相矛盾。有人冒用外婆的簽名，讓開發案取得部落同意。" },
+        { title: "陌生人知道得太快", text: "你才剛找到正本，陌生訊息便問：『妳找到屋頂裡的東西了，對吧？』對方一直在監看 Nacu。" },
+        { title: "手機不等於失蹤者", text: "警方只在北上列車找到手機。這一章要重新檢查失蹤前 36 分鐘，判斷 Nacu 是否真的上了車。" },
+      ];
+      const card = bridge[chapter4RecapStep];
+      return <main className="story-brief c4-bridge"><button className="story-skip" onClick={() => setChapter4Recap(false)}>跳過前情</button><section><p>第三章 → 第四章 · {chapter4RecapStep + 1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter4RecapStep + 1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter4RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={() => chapter4RecapStep < 2 ? setChapter4RecapStep(chapter4RecapStep + 1) : setChapter4Recap(false)}>{chapter4RecapStep < 2 ? "繼續" : "調查最後 36 分鐘"}</button></section></main>;
+    }
+    return <main className="c4-shell">
+      <header className="c4-header"><div><p>第四章</p><h1>手機去了哪裡</h1></div><button onClick={() => setChapter(3)}>返回第三章</button></header>
+      <ActionGuide
+        done={chapter4Solved}
+        title={!allRead ? "讀完四筆定位紀錄" : !chapter4Solved ? "判斷 Nacu 是否搭上北上列車" : "手機的移動路線已破解"}
+        detail={!allRead ? `依時間點擊紀錄卡，目前已讀 ${locationRecords.length}/4。` : !chapter4Solved ? "比較手機與手環何時、在哪裡分開，再選擇最合理的結論。" : "往下閱讀復原的最後一段錄音。"}
+      />
+      <section className="c4-case"><b>調查問題</b><h2>手機在列車上，能證明 Nacu 也上車了嗎？</h2><p>把裝置紀錄當成兩條路線：一條屬於手機，一條屬於戴著手環的 Nacu。</p></section>
+      <section className="c4-timeline" aria-label="失蹤前定位紀錄">
+        {records.map((record, index) => <button className={locationRecords.includes(record.id) ? "read" : ""} onClick={() => inspect(record.id)} key={record.id}><time>{record.time}</time><i>{record.icon}</i><div><b>{record.title}</b><p>{record.text}</p>{locationRecords.includes(record.id) && <small>調查註記：{record.note}</small>}</div>{index < records.length - 1 && <span className="c4-line" />}</button>)}
+      </section>
+      <section className={`c4-deduction ${allRead ? "open" : "locked"}`}>
+        <h2>{allRead ? "選擇最合理的推論" : "讀完四筆紀錄後解鎖推理"}</h2>
+        {allRead && <div className="c4-choices">
+          <button className={chapter4Answer === "voluntary" ? "picked" : ""} onClick={() => submit("voluntary")}><b>A</b>Nacu 自願搭上北上列車，手環只是沒電</button>
+          <button className={chapter4Answer === "planted" ? "picked" : ""} onClick={() => submit("planted")}><b>B</b>手機在海岸與 Nacu 分開，之後被人刻意帶上列車</button>
+          <button className={chapter4Answer === "error" ? "picked" : ""} onClick={() => submit("error")}><b>C</b>所有定位紀錄都只是系統誤差，無法推論</button>
+        </div>}
+        {chapter4Answer && chapter4Answer !== "planted" && <p className="c4-wrong">再比對 00:03 與 00:17：兩件隨身裝置為什麼出現在不同地點？答錯不扣分，可以重選。</p>}
+      </section>
+      <aside className="c4-hint"><b>需要提示嗎？</b><p>{chapter4Hint ? hints[chapter4Hint - 1] : "提示會逐步變明確，不扣分。"}</p><button onClick={() => setChapter4Hint(n => Math.min(3,n+1))}>{chapter4Hint < 3 ? `查看提示 ${chapter4Hint + 1}` : "完整提示已顯示"}</button></aside>
+      {chapter4Solved && <section className="c4-result"><p>推理成立</p><h2>北上列車是一條假路線。</h2><p>00:03，Nacu 與手機在海岸分開；十四分鐘後，只有手機出現在列車上。有人利用手機製造「她已離開台東」的假象。</p><div className="c4-audio"><span>恢復的錄音 · 00:01</span><b>海浪聲……車門聲……「正本不是唯一一份。」</b><i>PLAY ▮▮▮▮▯</i></div><p className="c4-cliff">案件筆記更新：Nacu 最後仍在東岸部落附近。另一份文件，可能藏在開發公司的說明會錄影裡。</p><button onClick={() => setToast("第四章完成。下一章將調查療癒文化園區的部落說明會。")}>完成第四章</button></section>}
       {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
     </main>;
   };
 
   if (chapter === 2) return <ChapterTwo/>;
   if (chapter === 3) return <ChapterThree/>;
+  if (chapter === 4) return <ChapterFour/>;
 
   if (!started) return <main className="v2-cover">
     <img src="/nacu-character.png" alt="穿著便服的 Nacu" />
