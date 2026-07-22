@@ -268,3 +268,10 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .v2-toast small{margin-top:4px;line-height:1.45}
 
 @media(max-width:800px){.action-guide{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;max-width:none!important;position:fixed!important}.c2-puzzle>aside,.c3-hint,.c4-hint,.c5-hint,.c6-hint,.c7-hint,.hint-box{left:8px!important;top:auto!important;bottom:8px!important;width:calc(100vw - 16px)!important;max-width:none!important;max-height:36vh!important}.v2-toast{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;max-width:none!important}}
+
+/* 第一章也使用同一個左上角提示中心。 */
+.v2-side{left:20px!important;right:auto!important;top:20px!important;width:330px!important;max-width:calc(100vw - 40px)!important;padding:72px 20px 20px!important;max-height:calc(100vh - 40px);overflow:auto}
+.v2-side:before{content:"💡  提示中心・目標任務"!important;position:absolute;left:0;right:0;top:0;display:flex!important;align-items:center;min-height:52px;margin:0!important;padding:9px 15px!important;border-bottom:3px solid #173b46;background:#ffe183!important;color:#173b46!important;font-size:15px;font-weight:900}
+.v2-side-next small:after{content:"・照著這一步操作，不需要在手機中盲目尋找。"}
+@media(min-width:801px) and (max-width:1199px){.v2-side{left:12px!important;right:auto!important;width:250px!important;padding:64px 14px 14px!important}}
+@media(max-width:800px){.v2-side{display:block!important;left:8px!important;right:8px!important;top:8px!important;width:auto!important;max-width:none!important;max-height:42vh!important;padding:60px 12px 12px!important;z-index:85!important}.v2-side>span,.v2-side .v2-side-progress{display:none}.v2-side h1{font-size:18px}.v2-side .v2-side-next{margin:8px 0}.v2-side-next p{display:none}}
