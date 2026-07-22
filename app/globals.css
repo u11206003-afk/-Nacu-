@@ -116,3 +116,64 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .ending-story p{margin:0;color:#173b46;line-height:1.75;font-weight:600}
 @media(max-width:680px){.ending-story article{grid-template-columns:1fr}.ending-story article img{height:190px}.ending-story>h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.c3-enter,.c3-result>button,.c4-result>button,.c5-result>button,.c6-result>button,.c7-ready>button,.action-guide-scroll{animation:none!important}}
+
+/* Mobile gameplay pass: contain artwork, simplify motion, and remove cramped multi-column layouts. */
+@media(max-width:600px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  img{max-width:100%;height:auto}
+  button{min-height:44px;overflow-wrap:anywhere}
+
+  .prologue,.v2-cover{padding:10px;overflow:hidden}
+  .disclaimer,.v2-cover section{width:100%;padding:18px;border-width:3px;box-shadow:5px 5px 0 #e6755d}
+  .disclaimer h1,.v2-cover h1{font-size:clamp(32px,12vw,48px);line-height:1.08}
+  .disclaimer blockquote{margin:18px 0;padding:14px}
+  .cover-character,.v2-cover>img{inset:auto -28% 0 auto;width:100vw;height:78vh;object-fit:contain;object-position:right bottom;opacity:.18}
+
+  .v2-opening{min-height:100svh;overflow:hidden}
+  .v2-memory,.v2-opening .v2-memory{left:10px;top:64px;width:48vw;max-height:34vh;object-fit:cover;border-width:3px;box-shadow:4px 4px 0 #173b46;animation:none}
+  .v2-person{right:-30%;bottom:8%;width:88vw;height:72vh;object-fit:contain;object-position:right bottom;opacity:.48}
+  .v2-found-phone{left:56%;top:29%;width:72px;height:124px;border-width:4px;font-size:34px;box-shadow:4px 4px 0 #e6755d;animation:v2phoneMobile .7s .2s both}
+  .v2-opening-copy{left:8px;right:8px;bottom:10px;padding:10px 12px;border-width:3px;box-shadow:4px 4px 0 #e6755d}
+  .v2-opening-copy h2{margin:4px 0;font-size:18px}.v2-opening-copy p{margin:2px}.v2-opening-copy small{display:block;line-height:1.35}
+  @keyframes v2phoneMobile{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:rotate(-3deg)}}
+
+  .v2-shell{padding:0;background:#d9eee8}
+  .v2-phone{width:100%;height:100svh;min-height:0;border-width:0;box-shadow:none;grid-template-rows:38px 1fr 34px}
+  .v2-screen{padding:12px}.v2-lock{padding:12px;box-shadow:3px 3px 0 #e6755d}
+  .v2-apps,.v2-gallery{grid-template-columns:1fr;gap:10px}
+  .v2-gallery button{min-height:190px}.v2-threads button{grid-template-columns:40px minmax(0,1fr) auto;padding:10px;gap:8px}
+  .v2-threads small{white-space:normal;overflow-wrap:anywhere}.v2-chat p{max-width:92%}
+  .v2-overlay{padding:7px}.v2-photo-view,.v2-deduction{width:100%;max-height:96svh;box-shadow:4px 4px 0 #e6755d}
+  .v2-photo-view>img{max-height:52svh}.v2-photo-view>div,.v2-deduction{padding:13px}
+  .v2-timeline{display:grid;grid-template-columns:1fr;gap:5px}.v2-timeline span{width:100%}
+  .v2-toast{left:8px;right:8px;bottom:14px;transform:none;width:auto;text-align:center;box-shadow:3px 3px 0 #e6755d}
+
+  .story-brief{min-height:100svh;padding:10px;overflow-x:hidden}.story-brief>section{width:100%;max-width:100%;padding:16px;box-shadow:5px 5px 0 #e6755d}
+  .story-brief h1{font-size:clamp(25px,8vw,36px)}.story-text{font-size:15px;line-height:1.65}
+  .story-pixel-mark{max-width:100%;overflow:hidden}.story-skip{right:9px!important;top:9px!important}
+
+  .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding:7px;overflow-x:hidden;background-attachment:scroll}
+  .c2-header,.c3-header,.c4-header,.c5-header,.c6-header,.c7-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-width:3px;box-shadow:4px 4px 0 #e6755d}
+  .c2-header h1,.c3-header h1,.c4-header h1,.c5-header h1,.c6-header h1,.c7-header h1{font-size:22px;overflow-wrap:anywhere}
+  .c2-story,.c2-fragments,.c2-puzzle,.c2-reveal,.c3-mission,.c3-scene,.c3-document,.c3-hint,.c3-result,.c4-case,.c4-timeline,.c4-deduction,.c4-hint,.c4-result,.c5-video,.c5-clips,.c5-compare,.c5-hint,.c5-result,.c6-player,.c6-password,.c6-hint,.c6-result,.c7-board,.c7-chain,.c7-hint,.c7-ready{padding:12px;border-width:3px;box-shadow:4px 4px 0 #e6755d}
+  .c2-pair-grid{grid-template-columns:1fr;gap:8px}.c2-story>span{white-space:normal;width:100%}
+  .c3-photo>img{width:100%;min-height:230px;height:54vw;max-height:310px;object-fit:cover}
+  .spot{width:36px;height:36px;border-width:3px;box-shadow:0 0 0 3px rgba(255,244,207,.7)}.spot span{top:38px;width:74px;font-size:9px}
+  .paper{padding:12px;box-shadow:3px 3px 0 #6b9791}
+  .c4-timeline>button{grid-template-columns:38px minmax(0,1fr);gap:7px}.c4-timeline time{grid-column:1/-1;padding-top:0}.c4-line{display:none}
+  .c5-screen{min-height:190px;border-width:3px}.c5-projector{left:18%;width:64%}.c5-person{transform:scale(.78);transform-origin:bottom center}.c5-person.staff{right:1%}
+  .c5-screen.scene-sheet.playing .staff{animation:c5WalkMobile 1.6s steps(4,end) infinite}@keyframes c5WalkMobile{50%{transform:translateX(-24px) scale(.78)}}
+  .c5-subtitle{font-size:12px;padding:5px;border-width:2px}.c5-video-meta{font-size:10px}.c5-controls{grid-template-columns:1fr 1fr}
+  .c6-player{grid-template-columns:1fr}.c6-cassette{min-height:120px}.c6-parts button{grid-template-columns:48px minmax(0,1fr);padding:8px}
+  .c6-slots,.c6-words,.c7-chain>div,.c7-pool{grid-template-columns:1fr}.c6-actions,.c7-chain footer{display:grid;grid-template-columns:1fr}
+  .c7-board>div{grid-template-columns:1fr}.c7-chain>div>span>i{display:none}
+
+  .action-guide{position:relative;top:auto;grid-template-columns:auto minmax(0,1fr);padding:10px;margin:10px 0;box-shadow:3px 3px 0 #315f64}
+  .action-guide button{grid-column:1/-1;width:100%}
+  .c3-enter,.c3-result>button,.c4-result>button,.c5-result>button,.c6-result>button,.c7-ready>button{animation:chapterButtonMobile 1.25s steps(2,end) infinite!important;box-shadow:4px 4px 0 #315f64!important}
+  @keyframes chapterButtonMobile{50%{transform:translateY(-3px);box-shadow:4px 7px 0 #315f64}}
+
+  .game-ending{padding:7px;display:block;background-attachment:scroll}.game-ending>section{width:100%;padding:12px;border-width:3px;box-shadow:4px 4px 0 #e6755d}
+  .game-ending img{height:auto;max-height:44svh;object-fit:contain;border-width:3px;box-shadow:3px 3px 0 #315f64}
+  .game-ending h1{font-size:27px}.ending-story article{display:block;padding:10px;box-shadow:3px 3px 0 #6b9791}.ending-story article img{height:auto;max-height:230px;margin-bottom:12px}
+}
