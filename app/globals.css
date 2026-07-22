@@ -125,6 +125,46 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 @keyframes toastFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.v2-toast{animation:none}}
 
+/* Investigation HUD: bulb guidance in the upper-left and phone notifications at lower-right. */
+@media(min-width:901px){
+  .action-guide{position:fixed!important;left:22px;top:20px;z-index:25;width:300px;max-height:calc(100vh - 40px);overflow:auto;margin:0!important;grid-template-columns:52px 1fr!important;padding:16px!important;box-shadow:7px 7px 0 #f2ad55!important}
+  .action-guide button{grid-column:1/-1;width:100%;margin-top:4px}
+  .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-left:340px}
+}
+.action-guide-icon{width:48px;height:48px;background:#ffe183;color:#173b46;font-size:25px;border-radius:50%}
+.action-guide em{display:block;margin-top:7px;color:#567980;font-size:11px;font-style:normal;line-height:1.45;border-top:2px dashed #6b9791;padding-top:6px}
+.action-guide.done .action-guide-icon{border-radius:50%}
+
+.chapter-phone{position:fixed;right:22px;bottom:20px;z-index:18;width:238px;overflow:hidden;border:6px solid #173b46;border-radius:26px;background:#d9eee8;color:#173b46;box-shadow:8px 8px 0 rgba(230,117,93,.88);animation:chapterPhoneIn .55s steps(4,end) both}
+.chapter-phone-speaker{position:absolute;left:50%;top:6px;width:54px;height:6px;transform:translateX(-50%);background:#315f64;border-radius:5px;z-index:2}
+.chapter-phone header,.chapter-phone footer{display:flex;justify-content:space-between;padding:16px 12px 7px;background:#173b46;color:#fff4cf;font-size:11px}.chapter-phone footer{justify-content:center;padding:5px}
+.chapter-phone section{margin:10px;padding:12px;border:3px solid #173b46;background:#fff8dc;box-shadow:3px 3px 0 #f2ad55}
+.chapter-phone small,.chapter-phone strong,.chapter-phone i{display:block}.chapter-phone small{color:#a64f39;font-weight:900}.chapter-phone strong{margin:7px 0;font-size:15px}.chapter-phone p{margin:0 0 9px;font-size:12px;line-height:1.55}.chapter-phone i{padding:6px;background:#d9eee8;font-size:10px;font-style:normal;color:#31575e}
+@keyframes chapterPhoneIn{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:none}}
+
+/* Chapter one uses the empty canvas: a fuller phone silhouette and a top-right mission board. */
+@media(min-width:801px){
+  .v2-shell{grid-template-columns:minmax(390px,500px) minmax(310px,390px);justify-content:space-between;align-items:start;padding:38px 5vw 28px 8vw;gap:5vw}
+  .v2-phone{position:relative;width:100%;height:min(880px,92vh);border:10px solid #173b46;border-radius:38px;box-shadow:13px 13px 0 #315f64}
+  .v2-phone:before{content:"";position:absolute;z-index:8;left:50%;top:7px;width:88px;height:12px;transform:translateX(-50%);border-radius:8px;background:#071f27;pointer-events:none}
+  .v2-phone>header{padding-top:8px}.v2-side{position:sticky;top:28px;align-self:start;margin-top:0;padding:25px;box-shadow:9px 9px 0 #e6755d}
+  .v2-side:before{content:"目標任務・即時更新";display:block;margin:-25px -25px 18px;padding:12px 16px;background:#173b46;color:#fff4cf;font-weight:900}
+}
+
+/* Meeting transcript rendered as a paper evidence sheet with highlighter marks. */
+.c5-clips{position:relative;padding:42px 30px 30px!important;border:4px solid #173b46;background:repeating-linear-gradient(#fffdf4 0 31px,#c8dde0 31px 33px)!important;box-shadow:8px 8px 0 #e6755d!important}
+.c5-clips:before{content:"原始錄影逐字稿・點擊段落同步播放畫面";position:absolute;left:25px;top:12px;color:#a64f39;font-weight:900;letter-spacing:.04em}
+.c5-clips>button{position:relative;display:grid;grid-template-columns:70px 1fr;margin:0;padding:16px 10px;border:0!important;border-bottom:2px dashed #6b9791!important;background:rgba(255,255,255,.36)!important;box-shadow:none!important;font-family:"Noto Serif TC","Microsoft JhengHei",serif}
+.c5-clips>button:last-child{border-bottom:0!important}.c5-clips>button:hover{background:rgba(255,225,92,.22)!important}.c5-clips>button.active{outline:4px solid #e6755d;outline-offset:-4px;background:rgba(255,255,255,.7)!important}
+.c5-clips blockquote{position:relative;z-index:1;margin:10px 0!important;padding:4px 6px!important;border:0!important;background:linear-gradient(transparent 18%,rgba(255,224,79,.78) 18% 88%,transparent 88%)!important;color:#173b46;font-size:16px;font-weight:900;line-height:1.75;transform:rotate(-.25deg)}
+.c5-clips small{padding:8px 10px;border-left:4px solid #e6755d;background:rgba(255,255,255,.72);font-family:"Lucida Console","Courier New",monospace}
+
+@media(max-width:900px){
+  .chapter-phone{position:relative;right:auto;bottom:auto;width:min(360px,100%);margin:12px auto 18px;border-radius:18px;animation:none}
+  .action-guide em{font-size:10px}.c5-clips{padding:40px 12px 16px!important}.c5-clips:before{left:12px;font-size:12px}.c5-clips>button{grid-template-columns:54px 1fr;padding:13px 4px}.c5-clips blockquote{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.chapter-phone{animation:none}}
+
 /* Mobile gameplay pass: contain artwork, simplify motion, and remove cramped multi-column layouts. */
 @media(max-width:600px){
   html,body{width:100%;max-width:100%;overflow-x:hidden}

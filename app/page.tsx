@@ -90,10 +90,14 @@ export default function Home() {
   const openToastTarget = () => { if (toastTarget === ".v2-mission") { setActive("home"); setPhoto(null); setThread(null); } if (toastTarget) scrollToStep(toastTarget); setToast(""); setToastTarget(""); };
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
-    <span className="action-guide-icon">{done ? "✓" : "!"}</span>
-    <div><small>{done ? "階段完成" : "下一步"}</small><b>{title}</b><p>{detail}</p></div>
-    {action && onAction ? <button onClick={onAction}>{action} →</button> : !done ? <button className="action-guide-scroll" onClick={() => window.scrollBy({ top: 460, behavior: "smooth" })}>↓ 往下操作</button> : null}
+    <span className="action-guide-icon">{done ? "✓" : "💡"}</span>
+    <div><small>{done ? "這一步完成了" : "調查提示・現在要做什麼？"}</small><b>{title}</b><p>{detail}</p><em>{done ? "可以繼續閱讀新證據。" : "依照提示操作；答錯不扣分，提示也不會重設進度。"}</em></div>
+    {action && onAction ? <button onClick={onAction}>{action} →</button> : !done ? <button className="action-guide-scroll" onClick={() => window.scrollBy({ top: 460, behavior: "smooth" })}>帶我看下一步</button> : null}
   </section>;
+
+  const ChapterPhone = ({ chapter, message }: { chapter:string; message:string }) => <aside className="chapter-phone" aria-label={`${chapter} 手機通知`}>
+    <div className="chapter-phone-speaker"/><header><b>00:17</b><span>▰ 17%</span></header><section><small>Nacu 的手機・新通知</small><strong>{chapter}</strong><p>{message}</p><i>點擊頁面中的線索繼續調查</i></section><footer>━━</footer>
+  </aside>;
 
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
@@ -144,6 +148,7 @@ export default function Home() {
     }
     return <main className="c2-shell">
       <header className="c2-header"><div><p>第二章</p><h1>外婆沒有寄出的信</h1></div><button onClick={() => setChapter(1)}>回看第一章</button></header>
+      <ChapterPhone chapter="第二章・未寄出的信" message="備忘錄偵測到四個海岸阿美語詞彙，信件內容可能藏著地點。"/>
       <section className="c2-story"><div><b>新檔案已解鎖</b><p>藍色鐵盒的夾層裡，有三張被海風吹皺的信紙。外婆用中文寫信，卻把幾個最重要的地方留成海岸阿美語。</p></div><span>{fragments.length}/3 信紙已查看</span></section>
       <ActionGuide
         done={letterAnswer === "roof"}
@@ -197,6 +202,7 @@ export default function Home() {
     }
     return <main className="c3-shell">
       <header className="c3-header"><div><p>第三章</p><h1>屋頂下的正本</h1></div><button onClick={() => setChapter(2)}>回到第二章</button></header>
+      <ChapterPhone chapter="第三章・相簿通知" message="外婆老家的屋頂照片已同步，畫面上有三個可調查標記。"/>
       <section className="c3-mission"><b>目前任務</b><p>依外婆信件的指示，調查海邊老家屋頂，找出同意書正本。</p><span>{roofFinds.length}/3 檢查完成</span></section>
       <ActionGuide
         done={chapter3Solved}
@@ -242,6 +248,7 @@ export default function Home() {
     }
     return <main className="c4-shell">
       <header className="c4-header"><div><p>第四章</p><h1>手機去了哪裡</h1></div><button onClick={() => setChapter(3)}>返回第三章</button></header>
+      <ChapterPhone chapter="第四章・定位異常" message="手機與手環在 00:03 分開；北上列車可能只帶走了手機。"/>
       <ActionGuide
         done={chapter4Solved}
         title={!allRead ? "讀完四筆定位紀錄" : !chapter4Solved ? "判斷 Nacu 是否搭上北上列車" : "手機的移動路線已破解"}
@@ -301,6 +308,7 @@ export default function Home() {
     }
     return <main className="c5-shell">
       <header className="c5-header"><div><p>第五章</p><h1>被剪掉的同意</h1></div><button onClick={() => setChapter(4)}>返回第四章</button></header>
+      <ChapterPhone chapter="第五章・影片備份" message="原始錄影有四個時間點。點擊紙本逐字稿，畫面人物也會同步播放。"/>
       <ActionGuide
         done={chapter5Solved}
         title={!allClips ? "逐一查看四個錄影時間點" : !chapter5Solved ? "選出互相衝突的兩段發言" : "會議紀錄遭改寫的證據已成立"}
@@ -357,6 +365,7 @@ export default function Home() {
     }
     return <main className="c6-shell">
       <header className="c6-header"><div><p>第六章</p><h1>名字裡的語音</h1></div><button onClick={()=>setChapter(5)}>返回第五章</button></header>
+      <ChapterPhone chapter="第六章・語音備忘" message="NACU.wav 含有四段音檔；族語詞出現順序就是備份密碼。"/>
       <ActionGuide done={chapter6Solved} title={!listened?"依序點擊音檔查看四段外婆語音。":!chapter6Solved?"按照語音順序輸入族語密碼":"完整備份已解鎖"} detail={!listened?`點擊 01～04，目前已查看 ${voiceParts.length}/4。`:!chapter6Solved?`點擊下方族語詞排列密碼，目前輸入 ${passwordOrder.length}/4。`:"往下讀取 Nacu 最後保存的錄音與定位線索。"}/>
       <section className="c6-player"><div className="c6-cassette"><b>NACU.wav</b><span>外婆的語音備忘</span><i>● REC</i></div><div className="c6-parts">{parts.map(part=><button className={voiceParts.includes(part.id)?"played":""} onClick={()=>setVoiceParts(old=>{if(old.includes(part.id))return old;const next=[...old,part.id];if(next.length===4)showStepToast("四段音檔已查看！點擊前往解鎖備份",".c6-password");return next;})} key={part.id}><b>▶ {part.n}</b><span>{voiceParts.includes(part.id)?part.text:"點擊查看音檔"}</span>{voiceParts.includes(part.id)&&<small>中文筆記：{part.zh}</small>}</button>)}</div></section>
       <section className={`c6-password ${listened?"open":"locked"}`}><h2>{listened?"依照語音出現順序輸入密碼":"聽完四段語音後解鎖"}</h2><div className="c6-slots">{[0,1,2,3].map(i=><span key={i}>{passwordOrder[i]||"----"}<small>{passwordOrder[i]?meanings[passwordOrder[i]]:`第 ${i+1} 格`}</small></span>)}</div><div className="c6-words">{words.map(word=><button disabled={!listened||passwordOrder.includes(word)} onClick={()=>addWord(word)} key={word}>{word}<small>{meanings[word]}</small></button>)}</div><div className="c6-actions"><button onClick={()=>setPasswordOrder([])}>清除重排</button><button disabled={passwordOrder.length!==4} onClick={checkPassword}>解鎖備份</button></div></section>
@@ -381,6 +390,7 @@ export default function Home() {
     if(chapter7Recap){const bridge=[{title:"完整備份已解鎖",text:"外婆語音中的族語順序打開了資料夾，Nacu 的最後錄音與定位附件都已恢復。"},{title:"四條線索終於連在一起",text:"偽造簽名、改寫說明會、手機假路線與冷藏庫定位，不再是彼此分離的事件。"},{title:"建立可以行動的證據鏈",text:"依照犯罪發生的邏輯排列四項證據，再同步交給警方、法律協助者與記者。"}];const card=bridge[chapter7RecapStep];return <main className="story-brief recap c7-bridge"><button className="story-skip" onClick={()=>setChapter7Recap(false)}>跳過前情</button><section><p>第六章 → 最終章 · {chapter7RecapStep+1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter7RecapStep+1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter7RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={()=>chapter7RecapStep<2?setChapter7RecapStep(chapter7RecapStep+1):setChapter7Recap(false)}>{chapter7RecapStep<2?"繼續":"建立最終證據鏈"}</button></section></main>}
     return <main className="c7-shell">
       <header className="c7-header"><div><p>第七章・最終章</p><h1>名字留在海裡</h1></div><button onClick={()=>setChapter(6)}>返回第六章</button></header>
+      <ChapterPhone chapter="最終章・緊急同步" message="四項證據已集中到手機；建立證據鏈後可同步送交三個收件人。"/>
       <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"按下『同步送出證據』進入結局。"} action={chapter7Solved?"同步送出證據":undefined} onAction={chapter7Solved?()=>setGameEnding(true):undefined}/>
       <section className="c7-board"><h2>案件總結（點擊以下案件）</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>{if(old.includes(item.id))return old;const next=[...old,item.id];if(next.length===4)showStepToast("四項案件已檢查！點擊前往證據鏈",".c7-chain");return next;});addChain(item.id)}} key={item.id}><i>{item.n}</i><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
       <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:`步驟 ${i+1}`}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.n}・{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
