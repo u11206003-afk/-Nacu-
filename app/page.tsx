@@ -47,6 +47,14 @@ export default function Home() {
   const [conflicts, setConflicts] = useState<string[]>([]);
   const [chapter3Hint, setChapter3Hint] = useState(0);
   const [chapter3Solved, setChapter3Solved] = useState(false);
+  const [chapter3Recap, setChapter3Recap] = useState(true);
+  const [chapter3RecapStep, setChapter3RecapStep] = useState(0);
+
+  const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
+    <span className="action-guide-icon">{done ? "✓" : "!"}</span>
+    <div><small>{done ? "階段完成" : "下一步"}</small><b>{title}</b><p>{detail}</p></div>
+    {action && onAction && <button onClick={onAction}>{action} →</button>}
+  </section>;
 
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
@@ -98,6 +106,13 @@ export default function Home() {
     return <main className="c2-shell">
       <header className="c2-header"><div><p>第二章</p><h1>外婆沒有寄出的信</h1></div><button onClick={() => setChapter(1)}>回看第一章</button></header>
       <section className="c2-story"><div><b>新檔案已解鎖</b><p>藍色鐵盒的夾層裡，有三張被海風吹皺的信紙。外婆用中文寫信，卻把幾個最重要的地方留成海岸阿美語。</p></div><span>{fragments.length}/3 信紙已查看</span></section>
+      <ActionGuide
+        done={letterAnswer === "roof"}
+        title={!canPair ? "先讀完三段破損信件" : !solved ? "連連看：配對族語與中文" : letterAnswer !== "roof" ? "回答外婆把正本藏在哪裡" : "已找到前往老家的方向"}
+        detail={!canPair ? `點擊編號 01～03 的信件碎片，目前已讀 ${fragments.length}/3。` : !solved ? `先點左邊族語，再點右邊中文，目前完成 ${matches.length}/4。` : letterAnswer !== "roof" ? "請往下查看恢復後的信件，選出正確地點。" : "按下「進入第三章」，前往海邊老家搜索。"}
+        action={letterAnswer === "roof" ? "進入第三章" : undefined}
+        onAction={letterAnswer === "roof" ? () => setChapter(3) : undefined}
+      />
       <div className="c2-layout">
         <section className="c2-fragments" aria-label="信紙碎片">
           <h2>先找上下文線索</h2>
@@ -131,10 +146,24 @@ export default function Home() {
       if (conflicts.includes("signature") && conflicts.includes("hospital")) setChapter3Solved(true);
       else { setToast("這兩項不能直接證明簽名有問題。請比較同一天能否由外婆本人完成簽署。"); setConflicts([]); }
     };
-    const hints = ["先查看屋頂照片上的三個閃爍位置。", "找到正本後，選兩張彼此不可能同時成立的證據。", "請選『外婆親筆簽署』與『住院且右手無法握筆』。"];
+    const hints = ["先查看屋頂照片上的三個閃爍位置。", "找到正本後，選兩張彼此不可能同時成立的證據。", "請選『外婆親筆簽署』與『住院且右手無法握筆』。"]; 
+    if (chapter3Recap) {
+      const bridge = [
+        { title: "外婆留下的方向", text: "破損信件恢復後，最後一句話指向海邊老家：真正的文件不在鐵盒，而在屋頂下面。" },
+        { title: "Nacu 回到東岸部落", text: "她帶著住院紀錄與同意書影本回到老家。只要找到正本，就能確認簽名究竟出了什麼問題。" },
+        { title: "你的任務", text: "檢查屋頂照片中三個閃爍位置，找到正本，再選出互相矛盾的兩項證據。" },
+      ];
+      const card = bridge[chapter3RecapStep];
+      return <main className="story-brief recap c3-bridge"><button className="story-skip" onClick={() => setChapter3Recap(false)}>跳過前情</button><section><p>第二章 → 第三章 · {chapter3RecapStep + 1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter3RecapStep + 1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter3RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={() => chapter3RecapStep < 2 ? setChapter3RecapStep(chapter3RecapStep + 1) : setChapter3Recap(false)}>{chapter3RecapStep < 2 ? "繼續" : "開始搜索屋頂"}</button></section></main>;
+    }
     return <main className="c3-shell">
       <header className="c3-header"><div><p>第三章</p><h1>屋頂下的正本</h1></div><button onClick={() => setChapter(2)}>回到第二章</button></header>
       <section className="c3-mission"><b>目前任務</b><p>依外婆信件的指示，調查海邊老家屋頂，找出同意書正本。</p><span>{roofFinds.length}/3 檢查完成</span></section>
+      <ActionGuide
+        done={chapter3Solved}
+        title={!readyToCompare ? "點擊照片上的閃爍標記" : !chapter3Solved ? "選出互相矛盾的兩項證據" : "證據矛盾已成立"}
+        detail={!readyToCompare ? `還有 ${3 - roofFinds.length} 個位置尚未檢查；橘色圓點會持續閃爍。` : !chapter3Solved ? `在右側正本下方選兩項，再按「檢查矛盾」。目前已選 ${conflicts.length}/2。` : "閱讀下方陌生訊息，第三章便告一段落。"}
+      />
       <div className="c3-layout">
         <section className="c3-scene"><h2>調查屋頂照片</h2><p>點擊畫面中的三個標記。</p><div className="c3-photo"><img src="/album-home.png" alt="海邊老家的屋頂"/><button className="spot beam" onClick={() => find("beam")}>{roofFinds.includes("beam") ? "✓" : "1"}<span>鬆動的橫樑</span></button><button className="spot cloth" onClick={() => find("cloth")}>{roofFinds.includes("cloth") ? "✓" : "2"}<span>褪色的布包</span></button><button className="spot mark" onClick={() => find("mark")}>{roofFinds.includes("mark") ? "✓" : "3"}<span>外婆的記號</span></button></div></section>
         <section className={`c3-document ${readyToCompare ? "open" : "locked"}`}><h2>{readyToCompare ? "找到：園區同意書正本" : "文件尚未找到"}</h2>{!readyToCompare ? <p>完成屋頂調查後才能查看。</p> : <><div className="paper"><p>東岸療癒文化園區</p><h3>土地使用同意書</h3><span>簽署日期：6 月 12 日</span><span>地主簽名：余阿美</span><b>附註：本人親筆簽署</b></div><h3>選出互相矛盾的兩項證據</h3><div className="c3-evidence">{[["signature","正本註明：外婆親筆簽署"],["hospital","病歷：6 月 12 日已住院，右手無法握筆"],["ticket","車票：Nacu 於 6 月 20 日抵達台東"],["photo","照片：老家靠近海邊"]].map(([id,text])=><button className={conflicts.includes(id)?"selected":""} onClick={()=>toggleConflict(id)} key={id}>{conflicts.includes(id)?"✓ ":"○ "}{text}</button>)}</div><button className="c3-check" disabled={conflicts.length!==2} onClick={checkConflict}>確認矛盾</button></>}</section>
@@ -181,9 +210,20 @@ export default function Home() {
 
   const go = (app: App) => { setActive(app); setThread(null); setToast(""); };
 
-  const HomeScreen = () => <>
+  const HomeScreen = () => {
+    const next = !clues.includes("hospital")
+      ? { title: "查看媽媽的聊天室", detail: "訊息裡提到外婆住院時的手部狀況。", app: "messages" as App }
+      : !clues.includes("return")
+      ? { title: "查看相簿中的車票", detail: "打開照片並把返鄉日期加入線索。", app: "photos" as App }
+      : !clues.includes("box")
+      ? { title: "查看相簿中的藍色鐵盒", detail: "打開照片並記錄鐵盒可能藏有文件。", app: "photos" as App }
+      : !clues.includes("date")
+      ? { title: "查看行事曆的簽署日期", detail: "把文件日期加入線索，完成時間矛盾。", app: "calendar" as App }
+      : { title: "前往備忘錄進行推理", detail: "四項線索已齊全，可以回答第一章問題。", app: "notes" as App };
+    return <>
     <div className="v2-lock"><small>7 月 17 日　00:17</small><b>Nacu 的手機</b><span>電量不足，但仍能操作。</span></div>
     <div className="v2-mission"><b>目前任務</b><span>找出 Nacu 為什麼回到東岸部落</span><i>{clues.length}/4 線索</i></div>
+    <ActionGuide title={next.title} detail={next.detail} action="帶我前往" onAction={() => go(next.app)} />
     <div className="v2-apps">
       <button onClick={() => go("messages")}><i>●</i><b>訊息</b><span>2 個聊天室</span></button>
       <button onClick={() => go("photos")}><i>▧</i><b>相簿</b><span>3 張照片</span></button>
@@ -193,6 +233,7 @@ export default function Home() {
     </div>
     <div className="v2-hint"><b>卡住了嗎？</b><p>{hint ? hints[hint - 1] : "提示會逐步變明確，不會直接扣分。"}</p><button onClick={() => setHint((n) => Math.min(3, n + 1))}>{hint < 3 ? `查看提示 ${hint + 1}` : "已顯示完整提示"}</button></div>
   </>;
+  };
 
   const Messages = () => <section className="v2-page">
     <h2>{thread === "mother" ? "媽媽" : thread === "zhou" ? "周嶼" : "訊息"}</h2>
