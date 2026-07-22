@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type App = "home" | "messages" | "photos" | "calendar" | "notes" | "case";
 type Thread = "mother" | "zhou" | null;
@@ -77,6 +77,12 @@ export default function Home() {
   const [chapter7Solved, setChapter7Solved] = useState(false);
   const [gameEnding, setGameEnding] = useState(false);
   const [endingStep, setEndingStep] = useState(0);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 10000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "!"}</span>
@@ -342,12 +348,12 @@ export default function Home() {
         {title:"聽懂順序，而不是猜意思",text:"依序播放四段語音，利用第二章學過的海岸阿美語詞彙，排出密碼。提示不扣分。"},
       ];
       const card=bridge[chapter6RecapStep];
-      return <main className="story-brief c6-bridge"><button className="story-skip" onClick={()=>setChapter6Recap(false)}>跳過前情</button><section><p>第五章 → 第六章 · {chapter6RecapStep+1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter6RecapStep+1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter6RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={()=>chapter6RecapStep<2?setChapter6RecapStep(chapter6RecapStep+1):setChapter6Recap(false)}>{chapter6RecapStep<2?"繼續":"播放外婆語音"}</button></section></main>;
+      return <main className="story-brief c6-bridge"><button className="story-skip" onClick={()=>setChapter6Recap(false)}>跳過前情</button><section><p>第五章 → 第六章 · {chapter6RecapStep+1}/3</p><h1>{card.title}</h1><div className="story-pixel-mark">{chapter6RecapStep+1}</div><p className="story-text">{card.text}</p><div className="story-dots">{bridge.map((_,i)=><i className={i===chapter6RecapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={()=>chapter6RecapStep<2?setChapter6RecapStep(chapter6RecapStep+1):setChapter6Recap(false)}>{chapter6RecapStep<2?"繼續":"查看外婆音檔"}</button></section></main>;
     }
     return <main className="c6-shell">
       <header className="c6-header"><div><p>第六章</p><h1>名字裡的語音</h1></div><button onClick={()=>setChapter(5)}>返回第五章</button></header>
       <ActionGuide done={chapter6Solved} title={!listened?"依序播放四段外婆語音":!chapter6Solved?"按照語音順序輸入族語密碼":"完整備份已解鎖"} detail={!listened?`點擊 01～04，目前已播放 ${voiceParts.length}/4。`:!chapter6Solved?`點擊下方族語詞排列密碼，目前輸入 ${passwordOrder.length}/4。`:"往下讀取 Nacu 最後保存的錄音與定位線索。"}/>
-      <section className="c6-player"><div className="c6-cassette"><b>NACU.wav</b><span>外婆的語音備忘</span><i>● REC</i></div><div className="c6-parts">{parts.map(part=><button className={voiceParts.includes(part.id)?"played":""} onClick={()=>setVoiceParts(old=>old.includes(part.id)?old:[...old,part.id])} key={part.id}><b>▶ {part.n}</b><span>{voiceParts.includes(part.id)?part.text:"點擊播放"}</span>{voiceParts.includes(part.id)&&<small>中文筆記：{part.zh}</small>}</button>)}</div></section>
+      <section className="c6-player"><div className="c6-cassette"><b>NACU.wav</b><span>外婆的語音備忘</span><i>● REC</i></div><div className="c6-parts">{parts.map(part=><button className={voiceParts.includes(part.id)?"played":""} onClick={()=>setVoiceParts(old=>old.includes(part.id)?old:[...old,part.id])} key={part.id}><b>▶ {part.n}</b><span>{voiceParts.includes(part.id)?part.text:"點擊查看音檔"}</span>{voiceParts.includes(part.id)&&<small>中文筆記：{part.zh}</small>}</button>)}</div></section>
       <section className={`c6-password ${listened?"open":"locked"}`}><h2>{listened?"依照語音出現順序輸入密碼":"聽完四段語音後解鎖"}</h2><div className="c6-slots">{[0,1,2,3].map(i=><span key={i}>{passwordOrder[i]||"----"}<small>{passwordOrder[i]?meanings[passwordOrder[i]]:`第 ${i+1} 格`}</small></span>)}</div><div className="c6-words">{words.map(word=><button disabled={!listened||passwordOrder.includes(word)} onClick={()=>addWord(word)} key={word}>{word}<small>{meanings[word]}</small></button>)}</div><div className="c6-actions"><button onClick={()=>setPasswordOrder([])}>清除重排</button><button disabled={passwordOrder.length!==4} onClick={checkPassword}>解鎖備份</button></div></section>
       <aside className="c6-hint"><b>需要提示嗎？</b><p>{chapter6Hint?hints[chapter6Hint-1]:"本章詞彙沿用第二章的海岸阿美語筆記；提示不扣分。"}</p><button onClick={()=>setChapter6Hint(n=>Math.min(3,n+1))}>{chapter6Hint<3?`查看提示 ${chapter6Hint+1}`:"完整提示已顯示"}</button></aside>
       {chapter6Solved&&<section className="c6-result"><p>備份解鎖</p><h2>Nacu 的最後錄音恢復了。</h2><div className="c6-transcript"><small>7 月 17 日・00:02・背景音：大型冷凍機</small><b>Nacu：「你們把簽到名冊改成同意書，我已經留了備份。」</b><b>陌生男子：「把手機交出來。沒有人會知道妳還在東岸部落。」</b><span>系統辨識：貨車倒車聲、冷凍機警報、鐵捲門。定位附件指向「園區工程辦公室後方・停用漁貨冷藏庫」。</span></div><p>手機在 00:03 與手環分開，正好接在這段錄音之後。手機被帶往火車站，Nacu 則可能被留在冷藏庫。</p><button onClick={()=>setChapter(7)}>進入最終章</button></section>}
@@ -385,7 +391,7 @@ export default function Home() {
   if (chapter === 5) return <ChapterFive/>;
   if (chapter === 6) return <ChapterSix/>;
   if (chapter === 7) {
-    if(gameEnding){const endings=[{tag:"00:31・證據送出",title:"三個收件人同時收到檔案",text:"警方取得冷藏庫定位；法律協助者保存土地文件；記者收到未剪輯的說明會錄影。任何一方都無法單獨讓證據消失。",image:"/ending-01-evidence.png",alt:"手機同步送出證據的夜間像素插圖"},{tag:"01:08・停用漁貨冷藏庫",title:"鐵捲門被打開",text:"Nacu 被發現困在內側辦公間，意識清楚但十分虛弱。救護人員將她送醫，警方封鎖現場並帶走相關人員調查。",image:"/ending-02-rescue.png",alt:"救援人員打開冷藏庫找到 Nacu 的像素插圖"},{tag:"三個月後・東岸部落",title:"土地審查暫停",text:"檢方調查偽造文書與妨害自由等事證；開發案停止審查。是否重新討論土地利用，由部落成員依正式程序共同決定。",image:"/ending-03-meeting.png",alt:"東岸部落成員共同討論土地利用的像素插圖"},{tag:"結局・名字留在海裡",title:"Nacu 回到外婆老家",text:"她第一次在公開場合同時說出自己的漢名與族名。名字沒有替她決定身分，卻成為外婆留下的一條路，讓她重新找到回家的方向。",image:"/ending-04-home.png",alt:"穿著便服的 Nacu 回到外婆海邊老家的像素插圖"}];const card=endings[endingStep];return <main className="game-ending"><button className="story-skip" onClick={()=>setEndingStep(3)}>跳至結局</button><section><p>{card.tag}</p><img src={card.image} alt={card.alt}/><h1>{card.title}</h1><p>{card.text}</p><div className="story-dots">{endings.map((_,i)=><i className={i===endingStep?"on":""} key={i}/>)}</div>{endingStep<3?<button onClick={()=>setEndingStep(endingStep+1)}>繼續</button>:<><blockquote>本作人物、部落、公司與案件皆為虛構。文化與土地議題不以單一結局代替真實社群的多元立場。</blockquote><button onClick={()=>{setGameEnding(false);setEndingStep(0);setChapter(1)}}>回到遊戲開頭</button></>}</section></main>}
+    if(gameEnding){const endings=[{tag:"00:31・證據送出",title:"三個收件人同時收到檔案",text:"警方取得冷藏庫定位；法律協助者保存土地文件；記者收到未剪輯的說明會錄影。任何一方都無法單獨讓證據消失。",image:"/ending-01-evidence.png",alt:"手機同步送出證據的夜間像素插圖"},{tag:"01:08・停用漁貨冷藏庫",title:"鐵捲門被打開",text:"Nacu 被發現困在內側辦公間，意識清楚但十分虛弱。救護人員將她送醫，警方封鎖現場並帶走相關人員調查。",image:"/ending-02-rescue.png",alt:"救援人員打開冷藏庫找到 Nacu 的像素插圖"},{tag:"三個月後・東岸部落",title:"土地審查暫停",text:"檢方調查偽造文書與妨害自由等事證；開發案停止審查。是否重新討論土地利用，由部落成員依正式程序共同決定。",image:"/ending-03-meeting.png",alt:"東岸部落成員共同討論土地利用的像素插圖"},{tag:"結局・名字留在海裡",title:"Nacu 回到外婆老家",text:"她第一次在公開場合同時說出自己的漢名與族名。名字沒有替她決定身分，卻成為外婆留下的一條路，讓她重新找到回家的方向。",image:"/ending-04-home.png",alt:"穿著便服的 Nacu 回到外婆海邊老家的像素插圖"}];const card=endings[endingStep];return <main className="game-ending"><button className="story-skip" onClick={()=>setEndingStep(3)}>跳至結局</button><section><p>{card.tag}</p><img src={card.image} alt={card.alt}/><h1>{card.title}</h1><p>{card.text}</p><div className="story-dots">{endings.map((_,i)=><i className={i===endingStep?"on":""} key={i}/>)}</div>{endingStep<3?<button onClick={()=>setEndingStep(endingStep+1)}>繼續</button>:<><div className="ending-story"><h2>完整故事</h2><article><img src="/album-home.png" alt="Nacu 返回東岸部落外婆老家的像素插圖"/><div><h3>返鄉與不可能的簽名</h3><p>住在台北的余錫娜 Nacu 平常只用漢名，也不太會說族語。外婆去世後，她回到虛構的東岸部落處理海邊老家，原本相信「療癒文化園區」能帶來工作。直到她發現開發同意書上有外婆的簽名，而簽署當天外婆已住院，甚至無法握筆。</p></div></article><article><img src="/ending-01-evidence.png" alt="手機送出土地文件與定位證據的像素插圖"/><div><h3>手機留下的反證</h3><p>Nacu 依外婆留下的海岸阿美語線索，從藍色箱子、家與屋頂之間找到同意書正本。正本、住院紀錄和威脅訊息證明簽名遭人偽造；她的手機雖出現在北上火車，醫療手環與定位紀錄卻留在外婆老家附近，揭穿了刻意製造的失蹤路線。</p></div></article><article><img src="/ending-02-rescue.png" alt="救援人員在停用冷藏庫找到 Nacu 的像素插圖"/><div><h3>被剪掉的反對聲音</h3><p>說明會原始錄影顯示主持人明說當天不表決，公司整理的紀錄卻寫成全體同意；出席名冊也被當成同意書使用。外婆的音檔與族語單字解開備份密碼，Nacu 最後的錄音則指出她被帶往停用的漁貨冷藏庫。</p></div></article><article><img src="/ending-03-meeting.png" alt="東岸部落居民重新討論土地利用的像素插圖"/><div><h3>名字留在海裡</h3><p>玩家將完整證據同時送交警方、法律協助者與記者，Nacu 因而獲救。開發案暫停，偽造文書與妨害自由進入司法調查，土地未來則回到正式的部落程序共同討論。三個月後，Nacu 在公開場合同時說出漢名與族名，重新走回外婆留下的家路。</p></div></article></div><blockquote>本作人物、部落、公司與案件皆為虛構。文化與土地議題不以單一結局代替真實社群的多元立場。</blockquote><button onClick={()=>{setGameEnding(false);setEndingStep(0);setChapter(1)}}>回到遊戲開頭</button></>}</section></main>}
     return <ChapterSeven/>;
   }
 

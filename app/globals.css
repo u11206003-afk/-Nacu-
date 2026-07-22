@@ -100,4 +100,19 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 
 /* guidance clarity and ending art polish */
 .c3-enter,.c3-result>button,.c4-result>button,.c5-result>button,.c6-result>button,.c7-ready>button{display:block!important;width:min(420px,100%)!important;margin:20px auto 4px!important;padding:15px 18px!important;background:#f2ad55!important;color:#173b46!important;border:4px solid #173b46!important;box-shadow:6px 6px 0 #315f64!important;font-size:17px!important;font-weight:900!important;text-align:center!important;animation:chapterButtonJump 1.25s steps(2,end) infinite!important}.action-guide-scroll{background:#e6755d!important;color:#fff!important;animation:guideDrop 1s steps(2,end) infinite!important}.c5-compare{position:relative;margin-top:34px!important;padding-top:26px!important;scroll-margin-top:100px}.c5-compare h2{display:block;position:relative;margin:4px 0 20px;padding:8px 10px;background:#fff4cf;line-height:1.45;z-index:2}.c5-clips{margin-bottom:34px!important}.game-ending>section{width:min(840px,94vw)}.game-ending img{display:block;width:100%;height:min(48vh,420px);object-fit:cover;border:4px solid #173b46;box-shadow:6px 6px 0 #315f64;margin:8px auto 18px}.game-ending h1{margin:12px 0}.game-ending section>p{margin-inline:auto;max-width:720px}@keyframes chapterButtonJump{50%{transform:translateY(-7px);box-shadow:6px 13px 0 #315f64}}@keyframes guideDrop{50%{transform:translateY(7px);box-shadow:3px 1px 0 #315f64}}
+
+/* Clear question hierarchy and prevent evidence headings from touching the document above. */
+.c2-puzzle h2,.c2-reveal h3,.c3-document>h3,.c4-case h2,.c4-deduction h2,.c5-compare h2,.c6-password h2,.c7-chain h2{font-weight:900!important;color:#173b46!important;line-height:1.5}
+.c3-document .paper{margin-bottom:24px}
+.c3-document .paper+h3{position:relative;z-index:3;display:block;clear:both;margin:28px 0 18px!important;padding:12px 14px;border:3px solid #173b46;background:#fff4cf;color:#173b46;font-weight:900!important;line-height:1.5}
+
+/* Illustrated full-story recap on the final ending page. */
+.ending-story{margin:28px 0 20px;padding-top:20px;border-top:4px solid #173b46;text-align:left}
+.ending-story>h2{text-align:center;font-size:30px;font-weight:900;color:#a64f39}
+.ending-story article{display:grid;grid-template-columns:minmax(190px,34%) 1fr;gap:18px;align-items:center;margin:14px 0;padding:14px;border:3px solid #173b46;background:#d9eee8;box-shadow:4px 4px 0 #6b9791}
+.ending-story article:nth-of-type(even){background:#fff8dc}
+.ending-story article img{width:100%;height:160px;margin:0;object-fit:cover;border:3px solid #173b46;box-shadow:none}
+.ending-story h3{margin:0 0 8px;color:#a64f39;font-size:21px;font-weight:900}
+.ending-story p{margin:0;color:#173b46;line-height:1.75;font-weight:600}
+@media(max-width:680px){.ending-story article{grid-template-columns:1fr}.ending-story article img{height:190px}.ending-story>h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.c3-enter,.c3-result>button,.c4-result>button,.c5-result>button,.c6-result>button,.c7-ready>button,.action-guide-scroll{animation:none!important}}
