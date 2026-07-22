@@ -6,6 +6,7 @@ type App = "home" | "messages" | "photos" | "calendar" | "notes";
 type Thread = "mother" | "zhou" | null;
 type Photo = "ticket" | "home" | "box";
 type Clue = "return" | "hospital" | "box" | "date";
+type CoastWord = "loma’" | "sasingaran" | "fawahan" | "fadahong";
 
 const photos: Record<Photo, { src: string; title: string; date: string; caption: string }> = {
   ticket: { src: "/album-ticket.png", title: "返鄉車票", date: "6 月 20 日", caption: "台北 → 台東，09:40 抵達" },
@@ -32,6 +33,13 @@ export default function Home() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [ending, setEnding] = useState(false);
   const [toast, setToast] = useState("");
+  const [chapter, setChapter] = useState(1);
+  const [fragments, setFragments] = useState<string[]>([]);
+  const [wordPick, setWordPick] = useState<CoastWord | null>(null);
+  const [meaningPick, setMeaningPick] = useState<string | null>(null);
+  const [matches, setMatches] = useState<CoastWord[]>([]);
+  const [languageHint, setLanguageHint] = useState(0);
+  const [letterAnswer, setLetterAnswer] = useState<string | null>(null);
 
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
@@ -46,6 +54,58 @@ export default function Home() {
     "相簿照片可以放大；仔細查看車票與藍色鐵盒。",
     "最後一項日期在行事曆。蒐集四項線索後，打開推理板。",
   ], []);
+
+  const coastWords: Record<CoastWord, string> = {
+    "loma’": "家", sasingaran: "窗戶", fawahan: "門", fadahong: "屋頂",
+  };
+
+  const inspectFragment = (id: string) => setFragments((old) => old.includes(id) ? old : [...old, id]);
+  const tryMatch = () => {
+    if (!wordPick || !meaningPick) return;
+    if (coastWords[wordPick] === meaningPick) {
+      setMatches((old) => old.includes(wordPick) ? old : [...old, wordPick]);
+      setToast(`配對正確：${wordPick}／${meaningPick}`);
+    } else setToast("還差一點。回頭看信件上下文，答錯不扣分。 ");
+    setWordPick(null); setMeaningPick(null);
+  };
+
+  const ChapterTwo = () => {
+    const canPair = fragments.length === 3;
+    const solved = matches.length === 4;
+    const languageHints = [
+      "先讀三張信紙碎片；插圖和前後文會暗示詞義。",
+      "loma’ 是整封信反覆提到的地方；fawahan 是進出房屋的位置。",
+      "答案依序是：家、窗戶、門、屋頂。配對後仍要完成最後推理。",
+    ];
+    return <main className="c2-shell">
+      <header className="c2-header"><div><p>第二章</p><h1>外婆沒有寄出的信</h1></div><button onClick={() => setChapter(1)}>回看第一章</button></header>
+      <section className="c2-story"><div><b>新檔案已解鎖</b><p>藍色鐵盒的夾層裡，有三張被海風吹皺的信紙。外婆用中文寫信，卻把幾個最重要的地方留成海岸阿美語。</p></div><span>{fragments.length}/3 信紙已查看</span></section>
+      <div className="c2-layout">
+        <section className="c2-fragments" aria-label="信紙碎片">
+          <h2>先找上下文線索</h2>
+          <button className={fragments.includes("one") ? "seen" : ""} onClick={() => inspectFragment("one")}><i>01</i><p>「Nacu，妳回到 <em>loma’</em> 時，先別急著相信桌上的文件。」</p><small>{fragments.includes("one") ? "✓ 已理解：說的是她回去的地方" : "點擊查看"}</small></button>
+          <button className={fragments.includes("two") ? "seen" : ""} onClick={() => inspectFragment("two")}><i>02</i><p>「早上的光會從 <em>sasingaran</em> 照進來，正對著藍色鐵盒。」</p><small>{fragments.includes("two") ? "✓ 已理解：光線進入房屋的位置" : "點擊查看"}</small></button>
+          <button className={fragments.includes("three") ? "seen" : ""} onClick={() => inspectFragment("three")}><i>03</i><p>「不要走正面的 <em>fawahan</em>。真正的文件藏在 <em>fadahong</em> 下面。」</p><small>{fragments.includes("three") ? "✓ 已理解：一處是入口，一處在房屋上方" : "點擊查看"}</small></button>
+        </section>
+        <section className={`c2-puzzle ${canPair ? "ready" : "locked"}`}>
+          <h2>族語詞義配對</h2>
+          <p>{canPair ? "先選一個海岸阿美語詞，再選中文意思。" : "查看全部信紙後開放"}</p>
+          <div className="c2-pair-grid">
+            <div>{(Object.keys(coastWords) as CoastWord[]).map((word) => <button disabled={!canPair || matches.includes(word)} className={wordPick === word ? "selected" : ""} onClick={() => setWordPick(word)} key={word}>{matches.includes(word) ? "✓ " : ""}{word}</button>)}</div>
+            <div>{["門", "屋頂", "家", "窗戶"].map((meaning) => <button disabled={!canPair || Object.entries(coastWords).some(([w,m]) => m === meaning && matches.includes(w as CoastWord))} className={meaningPick === meaning ? "selected" : ""} onClick={() => setMeaningPick(meaning)} key={meaning}>{meaning}</button>)}</div>
+          </div>
+          <button className="c2-check" disabled={!wordPick || !meaningPick} onClick={tryMatch}>確認配對</button>
+          <div className="c2-progress"><span style={{width:`${matches.length / 4 * 100}%`}}/><b>{matches.length}/4</b></div>
+          <aside><b>需要提示嗎？</b><p>{languageHint ? languageHints[languageHint - 1] : "提示不扣分，也不會重設進度。"}</p><button onClick={() => setLanguageHint((n) => Math.min(3, n + 1))}>{languageHint < 3 ? `提示 ${languageHint + 1}` : "完整提示已顯示"}</button></aside>
+        </section>
+      </div>
+      {solved && <section className="c2-reveal"><p>信件已恢復</p><h2>「不要走正面的門。真正的文件藏在屋頂下面。」</h2><h3>外婆希望 Nacu 去哪裡找正本？</h3>{[["door","老家正門後面"],["roof","海邊老家的屋頂下"],["window","窗戶外的鐵盒"]].map(([id,text]) => <button onClick={() => setLetterAnswer(id)} key={id}>{text}</button>)}{letterAnswer && letterAnswer !== "roof" && <p className="c2-error">再看一次外婆刻意保留的最後一個族語詞。</p>}{letterAnswer === "roof" && <div className="c2-success"><b>第二章線索成立</b><p>Nacu 找的不是鐵盒裡的影本，而是被藏在老家屋頂下的簽署正本。</p><small>族語筆記已新增 4 個海岸阿美語詞彙。</small></div>}</section>}
+      {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
+      <footer className="c2-note">本章詞彙採用海岸阿美語；正式發行前仍須由海岸阿美語使用者進行語境與發音校閱。</footer>
+    </main>;
+  };
+
+  if (chapter === 2) return <ChapterTwo/>;
 
   if (!started) return <main className="v2-cover">
     <img src="/nacu-character.png" alt="穿著便服的 Nacu" />
@@ -108,6 +168,6 @@ export default function Home() {
     {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
     {photo && <div className="v2-overlay" onClick={() => setPhoto(null)}><section className="v2-photo-view" onClick={(e) => e.stopPropagation()}><button className="v2-x" onClick={() => setPhoto(null)}>×</button><img src={photos[photo].src} alt={photos[photo].title}/><div><span>{photos[photo].date}</span><h2>{photos[photo].title}</h2><p>{photos[photo].caption}</p>{photo === "ticket" && <button className="v2-clue" onClick={() => addClue("return")}>{clues.includes("return") ? "✓ 已記錄返鄉日期" : "+ 記錄車票日期"}</button>}{photo === "box" && <button className="v2-clue" onClick={() => addClue("box")}>{clues.includes("box") ? "✓ 已記錄鐵盒" : "+ 調查藍色鐵盒"}</button>}{photo === "home" && <p className="v2-flavour">照片背面寫著：「名字不能只留在海裡。」</p>}</div></section></div>}
     {boardOpen && <div className="v2-overlay"><section className="v2-deduction"><button className="v2-x" onClick={() => { setBoardOpen(false); setAnswer(null); }}>×</button><p>時間線推理</p><h2>哪一項最能證明同意書有問題？</h2><div className="v2-timeline"><span>6/12<br/>同意書簽署</span><i>→</i><span>6/18<br/>外婆無法握筆</span><i>→</i><span>6/20<br/>Nacu 返鄉</span></div>{[["A","Nacu 從台北回台東"],["B","簽署時外婆已住院且無法握筆"],["C","老家靠近海邊"]].map(([id, text]) => <button className="v2-choice" key={id} onClick={() => setAnswer(id)}><b>{id}</b>{text}</button>)}{answer && answer !== "B" && <p className="v2-wrong">這是真實線索，但無法直接證明簽名有問題。再比較簽署日期與外婆的身體狀況。</p>}{answer === "B" && <div className="v2-correct"><b>推理成立</b><p>6 月 12 日，外婆已住院且無法握筆；同意書上的簽名很可能不是她本人所簽。</p><button onClick={() => setEnding(true)}>查看新訊息</button></div>}</section></div>}
-    {ending && <div className="v2-ending"><button onClick={() => setEnding(false)}>跳過訊息</button><div className="v2-pulse">!</div><section><small>陌生號碼 · 剛剛</small><b>不要再查那份同意書。</b><p>手機震動了一下。訊息消失前，背景裡傳來很近的海浪聲。</p></section><button className="v2-continue" onClick={() => { setEnding(false); setBoardOpen(false); go("home"); }}>第一章完成</button></div>}
+    {ending && <div className="v2-ending"><button onClick={() => setEnding(false)}>跳過訊息</button><div className="v2-pulse">!</div><section><small>陌生號碼 · 剛剛</small><b>不要再查那份同意書。</b><p>手機震動了一下。訊息消失前，背景裡傳來很近的海浪聲。</p></section><button className="v2-continue" onClick={() => { setEnding(false); setBoardOpen(false); setChapter(2); }}>進入第二章</button></div>}
   </main>;
 }
