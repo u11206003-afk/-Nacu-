@@ -43,6 +43,10 @@ export default function Home() {
   const [matches, setMatches] = useState<CoastWord[]>([]);
   const [languageHint, setLanguageHint] = useState(0);
   const [letterAnswer, setLetterAnswer] = useState<string | null>(null);
+  const [roofFinds, setRoofFinds] = useState<string[]>([]);
+  const [conflicts, setConflicts] = useState<string[]>([]);
+  const [chapter3Hint, setChapter3Hint] = useState(0);
+  const [chapter3Solved, setChapter3Solved] = useState(false);
 
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
@@ -113,13 +117,36 @@ export default function Home() {
           <aside><b>需要提示嗎？</b><p>{languageHint ? languageHints[languageHint - 1] : "提示不扣分，也不會重設進度。"}</p><button onClick={() => setLanguageHint((n) => Math.min(3, n + 1))}>{languageHint < 3 ? `提示 ${languageHint + 1}` : "完整提示已顯示"}</button></aside>
         </section>
       </div>
-      {solved && <section className="c2-reveal"><p>信件已恢復</p><h2>「不要走正面的門。真正的文件藏在屋頂下面。」</h2><h3>外婆希望 Nacu 去哪裡找正本？</h3>{[["door","老家正門後面"],["roof","海邊老家的屋頂下"],["window","窗戶外的鐵盒"]].map(([id,text]) => <button onClick={() => setLetterAnswer(id)} key={id}>{text}</button>)}{letterAnswer && letterAnswer !== "roof" && <p className="c2-error">再看一次外婆刻意保留的最後一個族語詞。</p>}{letterAnswer === "roof" && <div className="c2-success"><b>第二章線索成立</b><p>Nacu 找的不是鐵盒裡的影本，而是被藏在老家屋頂下的簽署正本。</p><small>族語筆記已新增 4 個海岸阿美語詞彙。</small></div>}</section>}
+      {solved && <section className="c2-reveal"><p>信件已恢復</p><h2>「不要走正面的門。真正的文件藏在屋頂下面。」</h2><h3>外婆希望 Nacu 去哪裡找正本？</h3>{[["door","老家正門後面"],["roof","海邊老家的屋頂下"],["window","窗戶外的鐵盒"]].map(([id,text]) => <button onClick={() => setLetterAnswer(id)} key={id}>{text}</button>)}{letterAnswer && letterAnswer !== "roof" && <p className="c2-error">再看一次外婆刻意保留的最後一個族語詞。</p>}{letterAnswer === "roof" && <div className="c2-success"><b>第二章線索成立</b><p>Nacu 找的不是鐵盒裡的影本，而是被藏在老家屋頂下的簽署正本。</p><small>族語筆記已新增 4 個海岸阿美語詞彙。</small><button className="c3-enter" onClick={() => setChapter(3)}>進入第三章</button></div>}</section>}
       {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
       <footer className="c2-note">本章詞彙採用海岸阿美語；正式發行前仍須由海岸阿美語使用者進行語境與發音校閱。</footer>
     </main>;
   };
 
+  const ChapterThree = () => {
+    const find = (id:string) => setRoofFinds((old) => old.includes(id) ? old : [...old,id]);
+    const readyToCompare = roofFinds.length === 3;
+    const toggleConflict = (id:string) => setConflicts((old) => old.includes(id) ? old.filter(x=>x!==id) : old.length < 2 ? [...old,id] : [old[1],id]);
+    const checkConflict = () => {
+      if (conflicts.includes("signature") && conflicts.includes("hospital")) setChapter3Solved(true);
+      else { setToast("這兩項不能直接證明簽名有問題。請比較同一天能否由外婆本人完成簽署。"); setConflicts([]); }
+    };
+    const hints = ["先查看屋頂照片上的三個閃爍位置。", "找到正本後，選兩張彼此不可能同時成立的證據。", "請選『外婆親筆簽署』與『住院且右手無法握筆』。"];
+    return <main className="c3-shell">
+      <header className="c3-header"><div><p>第三章</p><h1>屋頂下的正本</h1></div><button onClick={() => setChapter(2)}>回到第二章</button></header>
+      <section className="c3-mission"><b>目前任務</b><p>依外婆信件的指示，調查海邊老家屋頂，找出同意書正本。</p><span>{roofFinds.length}/3 檢查完成</span></section>
+      <div className="c3-layout">
+        <section className="c3-scene"><h2>調查屋頂照片</h2><p>點擊畫面中的三個標記。</p><div className="c3-photo"><img src="/album-home.png" alt="海邊老家的屋頂"/><button className="spot beam" onClick={() => find("beam")}>{roofFinds.includes("beam") ? "✓" : "1"}<span>鬆動的橫樑</span></button><button className="spot cloth" onClick={() => find("cloth")}>{roofFinds.includes("cloth") ? "✓" : "2"}<span>褪色的布包</span></button><button className="spot mark" onClick={() => find("mark")}>{roofFinds.includes("mark") ? "✓" : "3"}<span>外婆的記號</span></button></div></section>
+        <section className={`c3-document ${readyToCompare ? "open" : "locked"}`}><h2>{readyToCompare ? "找到：園區同意書正本" : "文件尚未找到"}</h2>{!readyToCompare ? <p>完成屋頂調查後才能查看。</p> : <><div className="paper"><p>東岸療癒文化園區</p><h3>土地使用同意書</h3><span>簽署日期：6 月 12 日</span><span>地主簽名：余阿美</span><b>附註：本人親筆簽署</b></div><h3>選出互相矛盾的兩項證據</h3><div className="c3-evidence">{[["signature","正本註明：外婆親筆簽署"],["hospital","病歷：6 月 12 日已住院，右手無法握筆"],["ticket","車票：Nacu 於 6 月 20 日抵達台東"],["photo","照片：老家靠近海邊"]].map(([id,text])=><button className={conflicts.includes(id)?"selected":""} onClick={()=>toggleConflict(id)} key={id}>{conflicts.includes(id)?"✓ ":"○ "}{text}</button>)}</div><button className="c3-check" disabled={conflicts.length!==2} onClick={checkConflict}>確認矛盾</button></>}</section>
+      </div>
+      <aside className="c3-hint"><b>提示</b><p>{chapter3Hint ? hints[chapter3Hint-1] : "提示不扣分。"}</p><button onClick={()=>setChapter3Hint(n=>Math.min(3,n+1))}>{chapter3Hint<3?`查看提示 ${chapter3Hint+1}`:"完整提示已顯示"}</button></aside>
+      {chapter3Solved && <section className="c3-result"><p>推理成立</p><h2>正本證明「親筆簽署」，病歷卻證明外婆當天無法握筆。</h2><p>這不是行政疏失，而是有人刻意製造了一份能通過審查的同意書。</p><div className="c3-alert"><small>陌生號碼 · 00:46</small><b>妳找到屋頂裡的東西了，對吧？</b></div><button onClick={()=>setToast("第三章完成。下一章將調查訊息來源與 Nacu 的最後位置。")}>完成第三章</button></section>}
+      {toast && <button className="v2-toast" onClick={() => setToast("")}>{toast}<small>點擊關閉</small></button>}
+    </main>;
+  };
+
   if (chapter === 2) return <ChapterTwo/>;
+  if (chapter === 3) return <ChapterThree/>;
 
   if (!started) return <main className="v2-cover">
     <img src="/nacu-character.png" alt="穿著便服的 Nacu" />
