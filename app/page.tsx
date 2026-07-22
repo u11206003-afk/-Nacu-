@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type App = "home" | "messages" | "photos" | "calendar" | "notes";
+type App = "home" | "messages" | "photos" | "calendar" | "notes" | "case";
 type Thread = "mother" | "zhou" | null;
 type Photo = "ticket" | "home" | "box";
 type Clue = "return" | "hospital" | "box" | "date";
@@ -24,6 +24,10 @@ const clueNames: Record<Clue, string> = {
 export default function Home() {
   const [started, setStarted] = useState(false);
   const [opening, setOpening] = useState(false);
+  const [briefing, setBriefing] = useState(false);
+  const [briefingStep, setBriefingStep] = useState(0);
+  const [chapter2Recap, setChapter2Recap] = useState(true);
+  const [recapStep, setRecapStep] = useState(0);
   const [active, setActive] = useState<App>("home");
   const [thread, setThread] = useState<Thread>(null);
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -78,6 +82,15 @@ export default function Home() {
     ];
     const wordOrder = Object.keys(coastWords) as CoastWord[];
     const meaningOrder = ["門", "屋頂", "家", "窗戶"];
+    if (chapter2Recap) {
+      const recapCards = [
+        { tag:"第一章回顧 · 1/3", title:"Nacu 回到了東岸部落", text:"外婆去世後，Nacu 從台北回台東處理海邊老家與土地。她原本並不反對開發。" },
+        { tag:"第一章回顧 · 2/3", title:"一個不可能的簽名", text:"開發同意書簽署當天，外婆已住院且無法握筆；文件上的簽名很可能不是本人所簽。" },
+        { tag:"第一章回顧 · 3/3", title:"藍色鐵盒裡的信", text:"周嶼提醒 Nacu 不要只相信掃描檔。鐵盒夾層裡，一封沒有寄出的信指向真正的文件。" },
+      ];
+      const card = recapCards[recapStep];
+      return <main className="story-brief recap"><button className="story-skip" onClick={() => setChapter2Recap(false)}>跳過回顧</button><section><p>{card.tag}</p><h1>{card.title}</h1><div className="story-pixel-mark">{recapStep + 1}</div><p className="story-text">{card.text}</p><div className="story-dots">{recapCards.map((_,i)=><i className={i===recapStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={() => recapStep < 2 ? setRecapStep(recapStep + 1) : setChapter2Recap(false)}>{recapStep < 2 ? "下一段" : "開始第二章"}</button></section></main>;
+    }
     return <main className="c2-shell">
       <header className="c2-header"><div><p>第二章</p><h1>外婆沒有寄出的信</h1></div><button onClick={() => setChapter(1)}>回看第一章</button></header>
       <section className="c2-story"><div><b>新檔案已解鎖</b><p>藍色鐵盒的夾層裡，有三張被海風吹皺的信紙。外婆用中文寫信，卻把幾個最重要的地方留成海岸阿美語。</p></div><span>{fragments.length}/3 信紙已查看</span></section>
@@ -120,13 +133,24 @@ export default function Home() {
   </main>;
 
   if (opening) return <main className="v2-opening">
-    <button className="v2-skip" onClick={() => setOpening(false)}>跳過動畫</button>
+    <button className="v2-skip" onClick={() => {setOpening(false);setBriefing(true)}}>跳過動畫</button>
     <div className="v2-pixel-sun" />
     <img className="v2-memory" src="/family-memory.png" alt="Nacu 與外婆在海邊老家的回憶" />
     <img className="v2-person" src="/nacu-character.png" alt="穿著便服的 Nacu" />
     <div className="v2-found-phone">▣<small>17%</small></div>
-    <div className="v2-opening-copy"><p>7 月 17 日 · 北上列車</p><h2>座位底下，有一支沒有人認領的手機。</h2><button onClick={() => setOpening(false)}>查看手機</button></div>
+    <div className="v2-opening-copy"><p>7 月 17 日 · 北上列車</p><h2>座位底下，有一支沒有人認領的手機。</h2><button onClick={() => {setOpening(false);setBriefing(true)}}>了解事件</button></div>
   </main>;
+
+  if (briefing) {
+    const cards = [
+      {tag:"案件前情 · 1/4",title:"余錫娜 Nacu",text:"長期住在台北的 Pangcah 青年。她平常使用漢名、不太會說族語，也很少談起台東的家。"},
+      {tag:"案件前情 · 2/4",title:"外婆留下的老家",text:"外婆去世後，Nacu 回到虛構的東岸部落，處理海邊老家與土地。開發公司正準備興建療癒文化園區。"},
+      {tag:"案件前情 · 3/4",title:"同意書上的疑點",text:"公司宣稱已取得部落同意，但文件上出現外婆的簽名。簽署當天，外婆已住院且無法握筆。"},
+      {tag:"案件前情 · 4/4",title:"手機出現在列車上",text:"三週後，Nacu 失蹤了。她的手機卻出現在北上的列車。請從手機裡找出她失蹤前正在調查什麼。"},
+    ];
+    const card = cards[briefingStep];
+    return <main className="story-brief"><button className="story-skip" onClick={() => setBriefing(false)}>跳過前情</button><section><p>{card.tag}</p><h1>{card.title}</h1><div className="story-pixel-mark">{briefingStep + 1}</div><p className="story-text">{card.text}</p><div className="story-dots">{cards.map((_,i)=><i className={i===briefingStep?"on":""} key={i}/>)}</div><button className="story-next" onClick={() => briefingStep < 3 ? setBriefingStep(briefingStep + 1) : setBriefing(false)}>{briefingStep < 3 ? "下一段" : "開始調查手機"}</button></section></main>;
+  }
 
   const go = (app: App) => { setActive(app); setThread(null); setToast(""); };
 
@@ -138,6 +162,7 @@ export default function Home() {
       <button onClick={() => go("photos")}><i>▧</i><b>相簿</b><span>3 張照片</span></button>
       <button onClick={() => go("calendar")}><i>20</i><b>行事曆</b><span>2 個事件</span></button>
       <button onClick={() => go("notes")}><i>?</i><b>推理板</b><span>{ready ? "可以推理" : "尚缺線索"}</span></button>
+      <button onClick={() => go("case")}><i>i</i><b>案件筆記</b><span>前情與人物關係</span></button>
     </div>
     <div className="v2-hint"><b>卡住了嗎？</b><p>{hint ? hints[hint - 1] : "提示會逐步變明確，不會直接扣分。"}</p><button onClick={() => setHint((n) => Math.min(3, n + 1))}>{hint < 3 ? `查看提示 ${hint + 1}` : "已顯示完整提示"}</button></div>
   </>;
@@ -159,10 +184,12 @@ export default function Home() {
 
   const Notes = () => <section className="v2-page"><h2>推理板</h2><p className="v2-guide">線索會自動整理，不必猜操作方式。</p><div className="v2-cluelist">{(Object.keys(clueNames) as Clue[]).map((id) => <div className={clues.includes(id) ? "found" : ""} key={id}><span>{clues.includes(id) ? "✓" : "?"}</span><b>{clues.includes(id) ? clueNames[id] : "尚未找到"}</b></div>)}</div><button className="v2-primary" disabled={!ready} onClick={() => setBoardOpen(true)}>{ready ? "開始整理時間線" : `還缺 ${4 - clues.length} 項線索`}</button></section>;
 
+  const CaseNotes = () => <section className="v2-page case-notes"><h2>案件筆記</h2><p className="v2-guide">不知道下一步時，可以回來確認人物與調查目標。</p><article><b>Nacu／余錫娜</b><p>住在台北的 Pangcah 青年，回台東處理外婆留下的海邊老家，三週後失蹤。</p></article><article><b>外婆</b><p>土地文件上的簽名人；簽署當天已住院且無法握筆。</p></article><article><b>周嶼</b><p>協助 Nacu 查找文件的人，提醒她藍色鐵盒可能藏有正本。</p></article><article className="objective"><b>第一章目標</b><p>找出 Nacu 為什麼返鄉，以及同意書上最關鍵的矛盾。</p></article><button onClick={() => {setBriefingStep(0);setBriefing(true)}}>重新觀看案件前情</button></section>;
+
   return <main className="v2-shell">
     <div className="v2-phone">
       <header><b>00:17</b><span>無 SIM　▰ 17%</span></header>
-      <div className="v2-screen">{active !== "home" && <button className="v2-back" onClick={() => go("home")}>‹ 主畫面</button>}{active === "home" ? <HomeScreen/> : active === "messages" ? <Messages/> : active === "photos" ? <Photos/> : active === "calendar" ? <Calendar/> : <Notes/>}</div>
+      <div className="v2-screen">{active !== "home" && <button className="v2-back" onClick={() => go("home")}>‹ 主畫面</button>}{active === "home" ? <HomeScreen/> : active === "messages" ? <Messages/> : active === "photos" ? <Photos/> : active === "calendar" ? <Calendar/> : active === "case" ? <CaseNotes/> : <Notes/>}</div>
       <footer><button onClick={() => go("home")} aria-label="回到主畫面" /></footer>
     </div>
     <aside className="v2-side"><p>第一章</p><h1>她為什麼回來？</h1><span>透過訊息、照片與日期，重建 Nacu 失蹤前的行動。</span><div><b>{clues.length}/4</b> 線索已找到</div><button onClick={() => go("notes")}>打開推理板</button></aside>
