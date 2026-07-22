@@ -253,3 +253,18 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 
 @media(min-width:801px) and (max-width:1199px){.v2-side{right:12px;top:18px;width:235px;padding:14px}.v2-side h1{font-size:19px}.v2-side>span{font-size:12px}.v2-side .v2-side-next{margin:11px 0 8px;padding:9px}.v2-side-next p{display:none}}
 @media(max-width:800px){.v2-shell{padding:0;background:#f4ecd4}.v2-phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none;grid-template-rows:40px 1fr 36px}.v2-phone:before{top:5px}.v2-side{display:none}.v2-screen{padding:16px}.v2-lock{padding:18px 6px 24px}.v2-lock b{font-size:54px}.v2-apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 7px}.v2-apps i{width:54px;height:54px}.v2-apps b{font-size:11px}}
+
+/* 全遊戲提示中心：所有提示統一固定在左上角。 */
+.action-guide{position:fixed!important;left:20px!important;top:20px!important;z-index:80!important;width:330px!important;max-width:calc(100vw - 40px)!important;margin:0!important;background:#fff8dc!important;box-shadow:7px 7px 0 #f2ad55!important}
+.action-guide small:before{content:"提示中心・"}
+.action-guide em:after{content:" 可點擊下方按鈕直接前往，不需要在頁面裡盲目尋找。"}
+.c2-puzzle>aside,.c3-hint,.c4-hint,.c5-hint,.c6-hint,.c7-hint,.hint-box{position:fixed!important;left:20px!important;top:265px!important;z-index:79!important;width:330px!important;max-width:calc(100vw - 40px)!important;max-height:calc(100vh - 285px)!important;overflow:auto!important;margin:0!important;padding:15px 15px 15px 64px!important;border:4px solid #173b46!important;background:#fff4cf!important;box-shadow:7px 7px 0 #6b9791!important}
+.c2-puzzle>aside:before,.c3-hint:before,.c4-hint:before,.c5-hint:before,.c6-hint:before,.c7-hint:before,.hint-box:before{content:"💡";position:absolute;left:12px;top:12px;display:grid;place-items:center;width:39px;height:39px;border:3px solid #173b46;border-radius:50%;background:#ffe183;color:#173b46;font-size:21px}
+.c2-puzzle>aside>b:before,.c3-hint>b:before,.c4-hint>b:before,.c5-hint>b:before,.c6-hint>b:before,.c7-hint>b:before,.hint-box>b:before{content:"解謎提示・";color:#a64f39}
+.c2-puzzle>aside p,.c3-hint p,.c4-hint p,.c5-hint p,.c6-hint p,.c7-hint p,.hint-box p{margin:6px 0 10px!important;line-height:1.55!important}
+.v2-toast{left:20px!important;top:20px!important;right:auto!important;bottom:auto!important;width:330px!important;max-width:calc(100vw - 40px)!important;min-height:88px;padding:15px 16px 15px 66px!important;transform:none!important;text-align:left!important;box-shadow:7px 7px 0 #e6755d!important}
+.v2-toast:before{content:"💡";position:absolute;left:13px;top:15px;display:grid;place-items:center;width:39px;height:39px;border:3px solid #173b46;border-radius:50%;background:#ffe183;font-size:20px}
+.v2-toast:after{content:"提示中心";display:block;margin-top:7px;color:#a64f39;font-size:11px;font-weight:900}
+.v2-toast small{margin-top:4px;line-height:1.45}
+
+@media(max-width:800px){.action-guide{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;max-width:none!important;position:fixed!important}.c2-puzzle>aside,.c3-hint,.c4-hint,.c5-hint,.c6-hint,.c7-hint,.hint-box{left:8px!important;top:auto!important;bottom:8px!important;width:calc(100vw - 16px)!important;max-width:none!important;max-height:36vh!important}.v2-toast{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;max-width:none!important}}
