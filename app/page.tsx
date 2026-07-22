@@ -81,7 +81,7 @@ export default function Home() {
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "!"}</span>
     <div><small>{done ? "階段完成" : "下一步"}</small><b>{title}</b><p>{detail}</p></div>
-    {action && onAction && <button onClick={onAction}>{action} →</button>}
+    {action && onAction ? <button onClick={onAction}>{action} →</button> : !done ? <button className="action-guide-scroll" onClick={() => window.scrollBy({ top: 460, behavior: "smooth" })}>↓ 往下操作</button> : null}
   </section>;
 
   const addClue = (id: Clue) => {
@@ -385,7 +385,7 @@ export default function Home() {
   if (chapter === 5) return <ChapterFive/>;
   if (chapter === 6) return <ChapterSix/>;
   if (chapter === 7) {
-    if(gameEnding){const endings=[{tag:"00:31・證據送出",title:"三個收件人同時收到檔案",text:"警方取得冷藏庫定位；法律協助者保存土地文件；記者收到未剪輯的說明會錄影。任何一方都無法單獨讓證據消失。"},{tag:"01:08・停用漁貨冷藏庫",title:"鐵捲門被打開",text:"Nacu 被發現困在內側辦公間，意識清楚但十分虛弱。救護人員將她送醫，警方封鎖現場並帶走相關人員調查。"},{tag:"三個月後・東岸部落",title:"土地審查暫停",text:"檢方調查偽造文書與妨害自由等事證；開發案停止審查。是否重新討論土地利用，由部落成員依正式程序共同決定。"},{tag:"結局・名字留在海裡",title:"Nacu 回到外婆老家",text:"她第一次在公開場合同時說出自己的漢名與族名。名字沒有替她決定身分，卻成為外婆留下的一條路，讓她重新找到回家的方向。"}];const card=endings[endingStep];return <main className="game-ending"><button className="story-skip" onClick={()=>setEndingStep(3)}>跳至結局</button><section><p>{card.tag}</p><img src={endingStep===3?"/nacu-character.png":"/family-memory.png"} alt={endingStep===3?"穿著便服的 Nacu":"東岸部落海邊記憶"}/><h1>{card.title}</h1><p>{card.text}</p><div className="story-dots">{endings.map((_,i)=><i className={i===endingStep?"on":""} key={i}/>)}</div>{endingStep<3?<button onClick={()=>setEndingStep(endingStep+1)}>繼續</button>:<><blockquote>本作人物、部落、公司與案件皆為虛構。文化與土地議題不以單一結局代替真實社群的多元立場。</blockquote><button onClick={()=>{setGameEnding(false);setEndingStep(0);setChapter(1)}}>回到遊戲開頭</button></>}</section></main>}
+    if(gameEnding){const endings=[{tag:"00:31・證據送出",title:"三個收件人同時收到檔案",text:"警方取得冷藏庫定位；法律協助者保存土地文件；記者收到未剪輯的說明會錄影。任何一方都無法單獨讓證據消失。",image:"/ending-01-evidence.png",alt:"手機同步送出證據的夜間像素插圖"},{tag:"01:08・停用漁貨冷藏庫",title:"鐵捲門被打開",text:"Nacu 被發現困在內側辦公間，意識清楚但十分虛弱。救護人員將她送醫，警方封鎖現場並帶走相關人員調查。",image:"/ending-02-rescue.png",alt:"救援人員打開冷藏庫找到 Nacu 的像素插圖"},{tag:"三個月後・東岸部落",title:"土地審查暫停",text:"檢方調查偽造文書與妨害自由等事證；開發案停止審查。是否重新討論土地利用，由部落成員依正式程序共同決定。",image:"/ending-03-meeting.png",alt:"東岸部落成員共同討論土地利用的像素插圖"},{tag:"結局・名字留在海裡",title:"Nacu 回到外婆老家",text:"她第一次在公開場合同時說出自己的漢名與族名。名字沒有替她決定身分，卻成為外婆留下的一條路，讓她重新找到回家的方向。",image:"/ending-04-home.png",alt:"穿著便服的 Nacu 回到外婆海邊老家的像素插圖"}];const card=endings[endingStep];return <main className="game-ending"><button className="story-skip" onClick={()=>setEndingStep(3)}>跳至結局</button><section><p>{card.tag}</p><img src={card.image} alt={card.alt}/><h1>{card.title}</h1><p>{card.text}</p><div className="story-dots">{endings.map((_,i)=><i className={i===endingStep?"on":""} key={i}/>)}</div>{endingStep<3?<button onClick={()=>setEndingStep(endingStep+1)}>繼續</button>:<><blockquote>本作人物、部落、公司與案件皆為虛構。文化與土地議題不以單一結局代替真實社群的多元立場。</blockquote><button onClick={()=>{setGameEnding(false);setEndingStep(0);setChapter(1)}}>回到遊戲開頭</button></>}</section></main>}
     return <ChapterSeven/>;
   }
 
