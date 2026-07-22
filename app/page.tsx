@@ -143,7 +143,7 @@ export default function Home() {
 
   if (briefing) {
     const cards = [
-      {tag:"案件前情 · 1/4",title:"余錫娜 Nacu",text:"長期住在台北的 Pangcah 青年。她平常使用漢名、不太會說族語，也很少談起台東的家。"},
+      {tag:"案件前情 · 1/4",title:"余錫娜 Nacu",text:"長期住在台北的 Amis 青年。她平常使用漢名、不太會說族語，也很少談起台東的家。"},
       {tag:"案件前情 · 2/4",title:"外婆留下的老家",text:"外婆去世後，Nacu 回到虛構的東岸部落，處理海邊老家與土地。開發公司正準備興建療癒文化園區。"},
       {tag:"案件前情 · 3/4",title:"同意書上的疑點",text:"公司宣稱已取得部落同意，但文件上出現外婆的簽名。簽署當天，外婆已住院且無法握筆。"},
       {tag:"案件前情 · 4/4",title:"手機出現在列車上",text:"三週後，Nacu 失蹤了。她的手機卻出現在北上的列車。請從手機裡找出她失蹤前正在調查什麼。"},
@@ -184,7 +184,7 @@ export default function Home() {
 
   const Notes = () => <section className="v2-page"><h2>推理板</h2><p className="v2-guide">線索會自動整理，不必猜操作方式。</p><div className="v2-cluelist">{(Object.keys(clueNames) as Clue[]).map((id) => <div className={clues.includes(id) ? "found" : ""} key={id}><span>{clues.includes(id) ? "✓" : "?"}</span><b>{clues.includes(id) ? clueNames[id] : "尚未找到"}</b></div>)}</div><button className="v2-primary" disabled={!ready} onClick={() => setBoardOpen(true)}>{ready ? "開始整理時間線" : `還缺 ${4 - clues.length} 項線索`}</button></section>;
 
-  const CaseNotes = () => <section className="v2-page case-notes"><h2>案件筆記</h2><p className="v2-guide">不知道下一步時，可以回來確認人物與調查目標。</p><article><b>Nacu／余錫娜</b><p>住在台北的 Pangcah 青年，回台東處理外婆留下的海邊老家，三週後失蹤。</p></article><article><b>外婆</b><p>土地文件上的簽名人；簽署當天已住院且無法握筆。</p></article><article><b>周嶼</b><p>協助 Nacu 查找文件的人，提醒她藍色鐵盒可能藏有正本。</p></article><article className="objective"><b>第一章目標</b><p>找出 Nacu 為什麼返鄉，以及同意書上最關鍵的矛盾。</p></article><button onClick={() => {setBriefingStep(0);setBriefing(true)}}>重新觀看案件前情</button></section>;
+  const CaseNotes = () => <section className="v2-page case-notes"><h2>案件筆記</h2><p className="v2-guide">不知道下一步時，可以回來確認人物與調查目標。</p><article><b>Nacu／余錫娜</b><p>住在台北的 Amis 青年，回台東處理外婆留下的海邊老家，三週後失蹤。</p></article><article><b>外婆</b><p>土地文件上的簽名人；簽署當天已住院且無法握筆。</p></article><article><b>周嶼</b><p>協助 Nacu 查找文件的人，提醒她藍色鐵盒可能藏有正本。</p></article><article className="objective"><b>第一章目標</b><p>找出 Nacu 為什麼返鄉，以及同意書上最關鍵的矛盾。</p></article><button onClick={() => {setBriefingStep(0);setBriefing(true)}}>重新觀看案件前情</button></section>;
 
   return <main className="v2-shell">
     <div className="v2-phone">
