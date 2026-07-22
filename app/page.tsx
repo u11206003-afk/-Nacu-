@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type AppName = "home" | "contacts" | "messages" | "photos" | "calendar" | "tide";
 type MessageThread = "mother" | "zhou" | null;
+type PhotoId = "ticket" | "home" | "box" | "brochure";
 
 const clueLabels: Record<string, string> = {
   identity: "手機主人的名片",
@@ -30,6 +31,14 @@ export default function Home() {
   const [messageCutscene, setMessageCutscene] = useState(false);
   const [openingCutscene, setOpeningCutscene] = useState(false);
   const [zhouRead, setZhouRead] = useState(false);
+  const [openPhoto, setOpenPhoto] = useState<PhotoId | null>(null);
+
+  const photoItems = [
+    {id:"ticket" as PhotoId, src:"/album-ticket.png", date:"6/20", title:"返鄉車票", caption:"台北 → 台東・09:40", alt:"列車窗邊的返鄉車票"},
+    {id:"home" as PhotoId, src:"/album-home.png", date:"6/21", title:"海邊老家", caption:"屋子比記憶裡小，海還是一樣近。", alt:"靠近海邊的老家"},
+    {id:"box" as PhotoId, src:"/album-box.png", date:"6/22", title:"舊鐵盒", caption:"先分類，等阿姨回來。", alt:"裝有舊文件的鐵盒"},
+    ...(returnSolved ? [{id:"brochure" as PhotoId, src:"/album-brochure.png", date:"6/23", title:"園區公開簡報", caption:"如果承諾做得到，可以談。", alt:"園區簡報與土地文件"}] : []),
+  ];
 
   useEffect(() => {
     if (!messageCutscene) return;
@@ -117,10 +126,7 @@ export default function Home() {
   const Calendar = () => <section className="app-page"><h2>行事曆</h2><article className="event"><b>6 月 20 日・回東岸部落</b><p>09:40　台北 → 台東</p><ul><li>陪家人處理阿嬤後事</li><li>整理老家</li><li>和阿姨確認土地文件</li></ul></article>{clueButton("calendar")}<article className="event"><b>6 月 24 日・園區資料</b><p>把說明會資料和老家文件放在一起比對。只是確認土地範圍，不先下結論。</p></article></section>;
 
   const Photos = () => <section className="app-page"><h2>相簿</h2><div className="photo-grid">
-    <button className="photo sea"><img src="/album-ticket.png" alt="列車窗邊的返鄉車票"/><span>6/20</span><b>返鄉車票</b><small>台北 → 台東・09:40</small></button>
-    <div className="photo home"><img src="/album-home.png" alt="靠近海邊的老家"/><span>6/21</span><b>海邊老家</b><small>屋子比記憶裡小，海還是一樣近。</small></div>
-    <div className="photo box"><img src="/album-box.png" alt="裝有舊文件的鐵盒"/><span>6/22</span><b>舊鐵盒</b><small>先分類，等阿姨回來。</small></div>
-    {returnSolved && <button className="photo brochure" onClick={() => addClue("brochure")}><img src="/album-brochure.png" alt="園區簡報與土地文件"/><span>6/23</span><b>園區公開簡報</b><small>如果承諾做得到，可以談。</small></button>}
+    {photoItems.map((item) => <button className={`photo ${item.id}`} key={item.id} onClick={() => setOpenPhoto(item.id)} aria-label={`查看照片：${item.title}`}><img src={item.src} alt={item.alt}/><span>{item.date}</span><b>{item.title}</b><small>{item.caption}</small></button>)}
   </div>{clueButton("ticket")}{returnSolved && clueButton("brochure")}{pairSolved && <button className="document-thumb" onClick={() => setDocumentOpen(true)}><b>新索引：土地關係人同意文件</b><span>拍攝於 6 月 24 日・點擊查看</span></button>}</section>;
 
   const Tide = () => <section className="app-page tide-page"><p className="eyebrow">第一章</p><h2>陌生人的手機</h2><div className="progress"><span style={{width:`${progress/3*100}%`}} /></div><p>{progress}/3 個目標完成</p><ol><li className={clues.includes("identity") ? "done" : ""}>確認手機主人</li><li className={returnSolved ? "done" : ""}>找出她返鄉的原因</li><li className={pairSolved ? "done" : ""}>了解她原本對園區的態度</li></ol>
@@ -164,5 +170,6 @@ export default function Home() {
     ].map(([id,text]) => <button key={id} onClick={() => { if(id==="B"){setReturnSolved(true);setQuestionOpen(false);setAnswerFeedback("");setActive("home");setHintLevel(0);setMessageCutscene(true)} else setAnswerFeedback(id === "A" ? "園區後來成為調查對象，但不是最初返鄉原因。" : id === "C" ? "資料沒有顯示她返鄉前便反對園區。" : "第一章尚未出現支持這個說法的資料。")}}><b>{id}</b>{text}</button>)}{answerFeedback && <p className="feedback">{answerFeedback}</p>}<button onClick={()=>{setQuestionOpen(false);setAnswerFeedback("")}}>返回調查</button></section></div>}
 
     {documentOpen && <div className="modal-backdrop"><section className="document"><button className="close" onClick={()=>setDocumentOpen(false)}>×</button><p>東岸療癒文化園區</p><h2>土地關係人同意文件</h2><div className="doc-rule"/><p>文件標示簽署日期：<b>6 月 12 日</b></p><p>土地關係人：<b>余玉英</b></p><div className="signature">余玉英</div><div className="annotation">6/12 她還在醫院。<br/>那時候她連筆都握不住。<br/>先問清楚這份文件從哪裡來。</div><div className="incoming-message"><b>周嶼｜工作　00:32</b><p>請問拿到這支手機的人看得到嗎？我是余錫娜的工作夥伴。她從 7 月 11 日開始失聯。</p>{!reply ? <div className="reply-row"><button onClick={()=>setReply("safe")}>手機很安全</button><button onClick={()=>setReply("verify")}>先確認你的身分</button><button onClick={()=>setReply("silent")}>暫不回覆</button></div> : <p className="reply-result">{reply === "verify" ? "當然，這樣比較安全。你可以先核對通訊錄裡的工作資料。" : reply === "safe" ? "謝謝。至少確定手機沒有遺失在外面。" : "如果你暫時不想回覆也沒關係。請先保留手機內容。"}</p>}</div><div className="chapter-summary"><h3>已確認</h3><ul><li>手機主人是余錫娜 Nacu。</li><li>她因外婆後事與老家土地返鄉。</li><li>她原本不反對療癒文化園區。</li><li>6 月 12 日文件上的外婆簽名存在疑點。</li></ul><h3>尚未解開</h3><ul><li>簽名如何產生、由誰處理？</li><li>Nacu 為什麼在 7 月 11 日失聯？</li><li>手機為什麼出現在北上列車？</li></ul></div><p className="chapter-end">第一章 完　｜　下一章：不可能的簽名</p></section></div>}
+    {openPhoto && (() => { const index=photoItems.findIndex(x=>x.id===openPhoto); const item=photoItems[index]; return item ? <div className="photo-viewer-backdrop" onClick={() => setOpenPhoto(null)}><section className="photo-viewer" role="dialog" aria-modal="true" aria-labelledby="photo-viewer-title" onClick={(e)=>e.stopPropagation()}><button className="photo-viewer-close" onClick={()=>setOpenPhoto(null)} aria-label="關閉照片">×</button><img src={item.src} alt={item.alt}/><div className="photo-viewer-info"><span>{item.date}</span><h2 id="photo-viewer-title">{item.title}</h2><p>{item.caption}</p>{item.id==="brochure" && <button className="primary" onClick={()=>addClue("brochure")}>{clues.includes("brochure") ? "✓ 已加入線索" : "+ 加入線索"}</button>}</div><div className="photo-viewer-nav"><button disabled={index===0} onClick={()=>setOpenPhoto(photoItems[index-1].id)}>‹ 上一張</button><b>{index+1} / {photoItems.length}</b><button disabled={index===photoItems.length-1} onClick={()=>setOpenPhoto(photoItems[index+1].id)}>下一張 ›</button></div></section></div> : null; })()}
   </main>;
 }
