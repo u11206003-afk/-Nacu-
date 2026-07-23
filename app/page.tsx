@@ -108,16 +108,19 @@ export default function Home() {
     {action && onAction ? <button onClick={onAction}>{action} →</button> : !done ? <button className="action-guide-scroll" onClick={() => window.scrollBy({ top: 460, behavior: "smooth" })}>帶我看下一步</button> : null}
   </section>;
 
-  const ChapterPhone = ({ chapter, message }: { chapter:string; message:string }) => <aside
-    className={`chapter-phone ${toast ? "has-step-notice" : ""}`}
-    aria-label={`${chapter} 手機通知`}
-    role={toast ? "button" : undefined}
-    tabIndex={toast ? 0 : undefined}
-    onClick={toast ? openToastTarget : undefined}
-    onKeyDown={toast ? (event) => { if (event.key === "Enter" || event.key === " ") openToastTarget(); } : undefined}
-  >
-    <div className="chapter-phone-speaker"/><header><b>00:17</b><span>▰ 17%</span></header><section><small>{toast ? "💡 調查提示・下一步" : "Nacu 的手機・新通知"}</small><strong>{toast ? "點擊前往指定步驟" : chapter}</strong><p>{toast || message}</p><i>{toastTarget ? "點擊這支手機前往下一步" : "點擊頁面中的線索繼續調查"}</i></section><footer>━━</footer>
-  </aside>;
+  const ChapterPhone = ({ chapter: _chapter, message: _message }: { chapter:string; message:string }) => {
+    if (!toastTarget) return null;
+    return <aside
+      className="chapter-phone has-step-notice"
+      aria-label="點擊前往指定步驟"
+      role="button"
+      tabIndex={0}
+      onClick={openToastTarget}
+      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openToastTarget(); }}
+    >
+      <div className="chapter-phone-speaker"/><header><b>00:17</b><span>▰ 17%</span></header><section><small>✓ 操作成功</small><strong>點擊前往指定步驟</strong><p>{toast}</p><i>點擊這支手機繼續</i></section><footer>━━</footer>
+    </aside>;
+  };
 
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
@@ -391,11 +394,12 @@ export default function Home() {
 
   const ChapterSeven = () => {
     const evidence = [
-      {id:"location",title:"冷藏庫定位附件",text:"錄音中的冷凍機與定位附件，共同指向園區辦公室後方冷藏庫。",role:"Nacu 下落"},
-      {id:"meeting",title:"改寫說明會紀錄",text:"開場明說不表決，會後摘要卻宣稱與會者一致同意。",role:"造假方法"},
       {id:"forgery",title:"偽造土地同意",text:"正本聲稱外婆親筆簽署，但住院紀錄證明她當天無法握筆。",role:"犯罪起點"},
+      {id:"meeting",title:"改寫說明會紀錄",text:"開場明說不表決，會後摘要卻宣稱與會者一致同意。",role:"造假方法"},
       {id:"phone",title:"製造北上假路線",text:"手環留在外婆老家海岸，只有手機出現在北上列車。",role:"掩飾失蹤"},
+      {id:"location",title:"冷藏庫定位附件",text:"錄音中的冷凍機與定位附件，共同指向園區辦公室後方冷藏庫。",role:"Nacu 下落"},
     ];
+    const chainChoices = [evidence[3], evidence[1], evidence[0], evidence[2]];
     const allEvidence=finalEvidence.length===4;
     const addChain=(id:string)=>{if(allEvidence&&!finalChain.includes(id)&&!chapter7Solved)setFinalChain(old=>[...old,id]);};
     const checkChain=()=>{if(finalChain.join("|")==="forgery|meeting|phone|location"){setChapter7Solved(true);showStepToast("證據鏈完成！點擊前往「同步送出證據」","#chapter7-next");scrollToStep("#chapter7-next");}else{setToast("證據鏈順序不完整：先說明犯罪起點，再接造假方法、掩飾手法與 Nacu 下落。");setFinalChain([]);}};
@@ -406,7 +410,7 @@ export default function Home() {
       <ChapterPhone chapter="最終章・緊急同步" message="四項證據已集中到手機；建立證據鏈後可同步送交三個收件人。"/>
       <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"使用結論區唯一的『同步送出證據』按鈕進入結局。"}/>
       <section className="c7-board"><h2>案件總結（點擊以下案件）</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>{if(old.includes(item.id))return old;const next=[...old,item.id];if(next.length===4)showStepToast("四項案件已檢查！點擊前往證據鏈",".c7-chain");return next;});addChain(item.id)}} key={item.id}><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
-      <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:"等待放入證據"}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
+      <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列；點擊已放入的證據可以取下。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><button type="button" disabled={!finalChain[i]||chapter7Solved} onClick={()=>setFinalChain(old=>old.filter((_,index)=>index!==i))} key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:"等待放入證據"}{i<3&&<i>→</i>}</button>)}</div>{allEvidence&&<section className="c7-pool">{chainChoices.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
       <aside className="c7-hint"><b>需要提示嗎？</b><p>{chapter7Hint?hints[chapter7Hint-1]:"答錯不扣分；提示會逐步說明證據鏈的邏輯。"}</p><button onClick={()=>setChapter7Hint(n=>Math.min(3,n+1))}>{chapter7Hint<3?`查看提示 ${chapter7Hint+1}`:"完整提示已顯示"}</button></aside>
       {chapter7Solved&&<section className="c7-ready"><p>最終推理成立</p><h2>這不是單一份錯誤文件，而是一條完整的犯罪行動。</h2><p>土地同意遭偽造，說明會紀錄被改寫；Nacu 發現後受到控制，手機則被放上北上列車製造離開台東的假象。定位附件指向工程辦公室後方冷藏庫。</p><button id="chapter7-next" onClick={()=>setGameEnding(true)}>同步送出證據</button></section>}
     </main>;

@@ -135,7 +135,7 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 @media(min-width:1300px){
   .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-right:290px}
   .c2-puzzle aside,.c3-hint,.c4-hint,.c5-hint,.c6-hint,.c7-hint{
-    position:fixed;left:22px;top:245px;z-index:24;width:300px;max-height:calc(100vh - 265px);
+    position:fixed;left:22px;top:290px;z-index:24;width:300px;max-height:calc(100vh - 310px);
     overflow:auto;margin:0!important;padding:14px!important;border:4px solid #173b46!important;
     background:#fff4cf!important;box-shadow:7px 7px 0 #6b9791!important
   }
@@ -157,7 +157,7 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .action-guide em{display:block;margin-top:7px;color:#567980;font-size:11px;font-style:normal;line-height:1.45;border-top:2px dashed #6b9791;padding-top:6px}
 .action-guide.done .action-guide-icon{border-radius:50%}
 
-.chapter-phone{position:fixed;right:22px;bottom:20px;z-index:18;width:238px;overflow:hidden;border:6px solid #173b46;border-radius:26px;background:#d9eee8;color:#173b46;box-shadow:8px 8px 0 rgba(230,117,93,.88);animation:chapterPhoneIn .55s steps(4,end) both}
+.chapter-phone{position:fixed;right:22px;bottom:20px;z-index:18;width:238px;overflow:hidden;border:6px solid #173b46;border-radius:26px;background:#d9eee8;color:#173b46;box-shadow:8px 8px 0 rgba(230,117,93,.88)}
 .chapter-phone-speaker{position:absolute;left:50%;top:6px;width:54px;height:6px;transform:translateX(-50%);background:#315f64;border-radius:5px;z-index:2}
 .chapter-phone header,.chapter-phone footer{display:flex;justify-content:space-between;padding:16px 12px 7px;background:#173b46;color:#fff4cf;font-size:11px}.chapter-phone footer{justify-content:center;padding:5px}
 .chapter-phone section{margin:10px;padding:12px;border:3px solid #173b46;background:#fff8dc;box-shadow:3px 3px 0 #f2ad55}
@@ -194,6 +194,9 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .c5-clips small{font-size:13px!important;color:#173b46!important;font-weight:700;line-height:1.65!important}
 .c5-clips blockquote{font-size:17px!important;color:#0d2d36!important}
 .c7-board button{grid-template-columns:1fr}.c7-board button b{font-size:16px}.c7-board button span,.c7-board button small{grid-column:1}
+.c7-chain>div>button{position:relative;display:grid;place-items:center;min-height:75px;padding:8px;border:3px dashed #173b46;background:#fff8dc;color:#173b46;text-align:center;font-weight:900}
+.c7-chain>div>button:not(:disabled){cursor:pointer;background:#d9eee8;box-shadow:3px 3px 0 #f2ad55}.c7-chain>div>button:disabled{opacity:1}
+.c7-chain>div>button>i{position:absolute;right:-18px;z-index:2;font-style:normal;font-size:24px}
 
 @media(max-width:900px){
   .chapter-phone{position:relative;right:auto;bottom:auto;width:min(360px,100%);margin:12px auto 18px;border-radius:18px;animation:none}
