@@ -132,6 +132,19 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
   .v2-hint{position:fixed;left:22px;top:280px;z-index:24;width:300px;max-height:calc(100vh - 300px);overflow:auto;margin:0;padding:13px;border:4px solid #173b46;background:#e9f5e9;box-shadow:7px 7px 0 #6b9791}
   .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-left:340px}
 }
+
+/* Medium-width screens: stack investigation content so no puzzle controls sit off-screen. */
+@media(min-width:901px) and (max-width:1299px){
+  .action-guide{position:relative!important;left:auto;top:auto;width:min(720px,calc(100vw - 40px));max-height:none;overflow:visible;margin:14px auto 20px!important}
+  .v2-hint{position:static;width:auto;max-height:none;overflow:visible;margin-top:18px;box-shadow:none}
+  .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-left:20px!important;padding-right:20px!important;overflow-x:hidden}
+  .v2-shell{grid-template-columns:minmax(0,500px);justify-content:center;padding:24px}
+  .v2-phone{width:100%}
+  .v2-side{position:static;width:100%;margin-top:8px}
+  .c2-layout,.c3-layout{grid-template-columns:minmax(0,1fr)!important}
+  .c3-document,.c5-compare,.c6-password,.c7-chain{min-width:0;max-width:100%}
+  .chapter-phone{display:none}
+}
 .action-guide-icon{width:48px;height:48px;background:#ffe183;color:#173b46;font-size:25px;border-radius:50%}
 .action-guide em{display:block;margin-top:7px;color:#567980;font-size:11px;font-style:normal;line-height:1.45;border-top:2px dashed #6b9791;padding-top:6px}
 .action-guide.done .action-guide-icon{border-radius:50%}

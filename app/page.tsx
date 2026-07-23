@@ -87,7 +87,16 @@ export default function Home() {
 
   const scrollToStep = (selector:string) => window.setTimeout(() => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
   const showStepToast = (message:string, selector = "") => { setToast(message); setToastTarget(selector); };
-  const openToastTarget = () => { if (toastTarget === ".v2-mission") { setActive("home"); setPhoto(null); setThread(null); } if (toastTarget) scrollToStep(toastTarget); setToast(""); setToastTarget(""); };
+  const openToastTarget = () => {
+    const target = toastTarget;
+    if (target === "home") {
+      setActive("home");
+      setPhoto(null);
+      setThread(null);
+    } else if (target) scrollToStep(target);
+    setToast("");
+    setToastTarget("");
+  };
 
   const ActionGuide = ({ title, detail, action, onAction, done = false }: { title: string; detail: string; action?: string; onAction?: () => void; done?: boolean }) => <section className={`action-guide ${done ? "done" : ""}`} role="status" aria-live="polite">
     <span className="action-guide-icon">{done ? "✓" : "💡"}</span>
@@ -102,7 +111,7 @@ export default function Home() {
   const addClue = (id: Clue) => {
     if (!clues.includes(id)) {
       setClues((old) => [...old, id]);
-      showStepToast(`已加入線索：${clueNames[id]}。點擊回主畫面查看下一步`, ".v2-mission");
+      showStepToast(`已加入線索：${clueNames[id]}。點擊回主畫面查看下一步`, "home");
     } else setToast("這項線索已經記錄過了");
   };
 
@@ -153,9 +162,7 @@ export default function Home() {
       <ActionGuide
         done={letterAnswer === "roof"}
         title={!canPair ? "先讀完三段破損信件" : !solved ? "連連看：配對族語與中文" : letterAnswer !== "roof" ? "回答外婆把正本藏在哪裡" : "已找到前往老家的方向"}
-        detail={!canPair ? `點擊編號 01～03 的信件碎片，目前已讀 ${fragments.length}/3。` : !solved ? `先點左邊族語，再點右邊中文，目前完成 ${matches.length}/4。` : letterAnswer !== "roof" ? "請往下查看恢復後的信件，選出正確地點。" : "按下「進入第三章」，前往海邊老家搜索。"}
-        action={letterAnswer === "roof" ? "進入第三章" : undefined}
-        onAction={letterAnswer === "roof" ? () => setChapter(3) : undefined}
+        detail={!canPair ? `點擊編號 01～03 的信件碎片，目前已讀 ${fragments.length}/3。` : !solved ? `先點左邊族語，再點右邊中文，目前完成 ${matches.length}/4。` : letterAnswer !== "roof" ? "請往下查看恢復後的信件，選出正確地點。" : "使用本章結尾唯一的「進入第三章」按鈕繼續。"}
       />
       <div className="c2-layout">
         <section className="c2-fragments" aria-label="信紙碎片">
@@ -391,7 +398,7 @@ export default function Home() {
     return <main className="c7-shell">
       <header className="c7-header"><div><p>第七章・最終章</p><h1>名字留在海裡</h1></div><button onClick={()=>setChapter(6)}>返回第六章</button></header>
       <ChapterPhone chapter="最終章・緊急同步" message="四項證據已集中到手機；建立證據鏈後可同步送交三個收件人。"/>
-      <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"按下『同步送出證據』進入結局。"} action={chapter7Solved?"同步送出證據":undefined} onAction={chapter7Solved?()=>setGameEnding(true):undefined}/>
+      <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"使用結論區唯一的『同步送出證據』按鈕進入結局。"}/>
       <section className="c7-board"><h2>案件總結（點擊以下案件）</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>{if(old.includes(item.id))return old;const next=[...old,item.id];if(next.length===4)showStepToast("四項案件已檢查！點擊前往證據鏈",".c7-chain");return next;});addChain(item.id)}} key={item.id}><i>{item.n}</i><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
       <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:`步驟 ${i+1}`}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.n}・{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
       <aside className="c7-hint"><b>需要提示嗎？</b><p>{chapter7Hint?hints[chapter7Hint-1]:"答錯不扣分；提示會逐步說明證據鏈的邏輯。"}</p><button onClick={()=>setChapter7Hint(n=>Math.min(3,n+1))}>{chapter7Hint<3?`查看提示 ${chapter7Hint+1}`:"完整提示已顯示"}</button></aside>
