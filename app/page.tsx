@@ -86,7 +86,11 @@ export default function Home() {
   }, [toast]);
 
   const scrollToStep = (selector:string) => window.setTimeout(() => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
-  const showStepToast = (message:string, selector = "") => { setToast(message); setToastTarget(selector); };
+  const showStepToast = (message:string, selector = "") => {
+    setToast(message);
+    setToastTarget(selector);
+    if (selector && selector !== "home") scrollToStep(selector);
+  };
   const openToastTarget = () => {
     const target = toastTarget;
     if (target === "home") {
@@ -104,8 +108,15 @@ export default function Home() {
     {action && onAction ? <button onClick={onAction}>{action} →</button> : !done ? <button className="action-guide-scroll" onClick={() => window.scrollBy({ top: 460, behavior: "smooth" })}>帶我看下一步</button> : null}
   </section>;
 
-  const ChapterPhone = ({ chapter, message }: { chapter:string; message:string }) => <aside className="chapter-phone" aria-label={`${chapter} 手機通知`}>
-    <div className="chapter-phone-speaker"/><header><b>00:17</b><span>▰ 17%</span></header><section><small>Nacu 的手機・新通知</small><strong>{chapter}</strong><p>{message}</p><i>點擊頁面中的線索繼續調查</i></section><footer>━━</footer>
+  const ChapterPhone = ({ chapter, message }: { chapter:string; message:string }) => <aside
+    className={`chapter-phone ${toast ? "has-step-notice" : ""}`}
+    aria-label={`${chapter} 手機通知`}
+    role={toast ? "button" : undefined}
+    tabIndex={toast ? 0 : undefined}
+    onClick={toast ? openToastTarget : undefined}
+    onKeyDown={toast ? (event) => { if (event.key === "Enter" || event.key === " ") openToastTarget(); } : undefined}
+  >
+    <div className="chapter-phone-speaker"/><header><b>00:17</b><span>▰ 17%</span></header><section><small>{toast ? "💡 調查提示・下一步" : "Nacu 的手機・新通知"}</small><strong>{toast ? "點擊前往指定步驟" : chapter}</strong><p>{toast || message}</p><i>{toastTarget ? "點擊這支手機前往下一步" : "點擊頁面中的線索繼續調查"}</i></section><footer>━━</footer>
   </aside>;
 
   const addClue = (id: Clue) => {
@@ -184,7 +195,6 @@ export default function Home() {
         </section>
       </div>
       {solved && <section className="c2-reveal"><p>信件已恢復</p><h2>「不要走正面的門。真正的文件藏在屋頂下面。」</h2><h3>外婆希望 Nacu 去哪裡找正本？</h3>{[["door","老家正門後面"],["roof","海邊老家的屋頂下"],["window","窗戶外的鐵盒"]].map(([id,text]) => <button onClick={() => {setLetterAnswer(id);if(id==="roof"){showStepToast("答對了！點擊前往「進入第三章」",".c3-enter");scrollToStep(".c3-enter");}}} key={id}>{text}</button>)}{letterAnswer && letterAnswer !== "roof" && <p className="c2-error">再看一次外婆刻意保留的最後一個族語詞。</p>}{letterAnswer === "roof" && <div className="c2-success"><b>第二章線索成立</b><p>Nacu 找的不是鐵盒裡的影本，而是被藏在老家屋頂下的簽署正本。</p><small>族語筆記已新增 4 個海岸阿美語詞彙。</small><button className="c3-enter" onClick={() => setChapter(3)}>進入第三章</button></div>}</section>}
-      {toast && <button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
       <footer className="c2-note">本章詞彙採用海岸阿美語；正式發行前仍須由海岸阿美語使用者進行語境與發音校閱。</footer>
     </main>;
   };
@@ -222,7 +232,6 @@ export default function Home() {
       </div>
       <aside className="c3-hint"><b>提示</b><p>{chapter3Hint ? hints[chapter3Hint-1] : "提示不扣分。"}</p><button onClick={()=>setChapter3Hint(n=>Math.min(3,n+1))}>{chapter3Hint<3?`查看提示 ${chapter3Hint+1}`:"完整提示已顯示"}</button></aside>
       {chapter3Solved && <section className="c3-result"><p>推理成立</p><h2>正本證明「親筆簽署」，病歷卻證明外婆當天無法握筆。</h2><p>這不是行政疏失，而是有人刻意製造了一份能通過審查的同意書。</p><div className="c3-alert"><small>陌生號碼 · 00:46</small><b>妳找到屋頂裡的東西了，對吧？</b></div><button id="chapter3-next" onClick={()=>setChapter(4)}>進入第四章</button></section>}
-      {toast && <button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
     </main>;
   };
 
@@ -276,7 +285,6 @@ export default function Home() {
       </section>
       <aside className="c4-hint"><b>需要提示嗎？</b><p>{chapter4Hint ? hints[chapter4Hint - 1] : "提示會逐步變明確，不扣分。"}</p><button onClick={() => setChapter4Hint(n => Math.min(3,n+1))}>{chapter4Hint < 3 ? `查看提示 ${chapter4Hint + 1}` : "完整提示已顯示"}</button></aside>
       {chapter4Solved && <section className="c4-result"><p>推理成立</p><h2>北上列車是一條假路線。</h2><p>00:03，Nacu 與手機在「東岸部落・外婆老家海岸」分開；十四分鐘後，只有手機出現在列車上。有人利用手機製造「她已離開台東」的假象。</p><div className="c4-audio"><span>恢復的錄音 · 00:01</span><b>海浪聲……車門聲……「正本不是唯一一份。」</b><i>PLAY ▮▮▮▮▯</i></div><p className="c4-cliff">案件筆記更新：Nacu 最後仍在東岸部落外婆老家附近。另一份文件，可能藏在開發公司的說明會錄影裡。</p><button id="chapter4-next" onClick={() => setChapter(5)}>進入第五章</button></section>}
-      {toast && <button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
     </main>;
   };
 
@@ -338,7 +346,6 @@ export default function Home() {
       <section className={`c5-compare ${allClips ? "open" : "locked"}`}><h2>{allClips ? "哪兩段發言互相衝突？" : "查看全部片段後解鎖逐字稿比對"}</h2>{allClips && <><div>{clips.map(clip => <button className={videoEvidence.includes(clip.id) ? "selected" : ""} onClick={() => toggleEvidence(clip.id)} key={clip.id}>{videoEvidence.includes(clip.id) ? "✓" : "○"} {clip.time}・{clip.title}</button>)}</div><button className="c5-check" disabled={videoEvidence.length===0} onClick={()=>videoEvidence.length===1?showStepToast("需要再選一個"):checkVideo()}>比對逐字稿</button></>}</section>
       <aside className="c5-hint"><b>需要提示嗎？</b><p>{chapter5Hint ? hints[chapter5Hint - 1] : "提示不扣分，也不會重設已查看的片段。"}</p><button onClick={() => setChapter5Hint(n => Math.min(3,n+1))}>{chapter5Hint < 3 ? `查看提示 ${chapter5Hint + 1}` : "完整提示已顯示"}</button></aside>
       {chapter5Solved && <section className="c5-result"><p>推理成立</p><h2>「說明會」被改寫成了「同意會議」。</h2><p>開場明確宣布不表決、不取得土地同意；公司會後卻聲稱與會者一致同意。簽到名冊很可能在會後被當成同意名單使用。</p><div className="c5-hidden"><small>影片檔案備註・Nacu</small><b>如果我沒有回 lomaʼ，把原始檔交給記者。備份密碼在外婆留給我的語音裡，檔名是我的族名。</b></div><p className="c5-cliff">新線索：聽懂語音裡四個海岸阿美語詞彙的順序，才能取得完整備份。</p><button id="chapter5-next" onClick={() => setChapter(6)}>進入第六章</button></section>}
-      {toast && <button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
     </main>;
   };
 
@@ -378,17 +385,16 @@ export default function Home() {
       <section className={`c6-password ${listened?"open":"locked"}`}><h2>{listened?"依照語音出現順序輸入密碼":"聽完四段語音後解鎖"}</h2><div className="c6-slots">{[0,1,2,3].map(i=><span key={i}>{passwordOrder[i]||"----"}<small>{passwordOrder[i]?meanings[passwordOrder[i]]:`第 ${i+1} 格`}</small></span>)}</div><div className="c6-words">{words.map(word=><button disabled={!listened||passwordOrder.includes(word)} onClick={()=>addWord(word)} key={word}>{word}<small>{meanings[word]}</small></button>)}</div><div className="c6-actions"><button onClick={()=>setPasswordOrder([])}>清除重排</button><button disabled={passwordOrder.length!==4} onClick={checkPassword}>解鎖備份</button></div></section>
       <aside className="c6-hint"><b>需要提示嗎？</b><p>{chapter6Hint?hints[chapter6Hint-1]:"本章詞彙沿用第二章的海岸阿美語筆記；提示不扣分。"}</p><button onClick={()=>setChapter6Hint(n=>Math.min(3,n+1))}>{chapter6Hint<3?`查看提示 ${chapter6Hint+1}`:"完整提示已顯示"}</button></aside>
       {chapter6Solved&&<section className="c6-result"><p>備份解鎖</p><h2>Nacu 的最後錄音恢復了。</h2><div className="c6-transcript"><small>7 月 17 日・00:02・背景音：大型冷凍機</small><b>Nacu：「你們把簽到名冊改成同意書，我已經留了備份。」</b><b>陌生男子：「把手機交出來。沒有人會知道妳還在東岸部落。」</b><span>系統辨識：貨車倒車聲、冷凍機警報、鐵捲門。定位附件指向「園區工程辦公室後方・停用漁貨冷藏庫」。</span></div><p>手機在 00:03 與手環分開，正好接在這段錄音之後。手機被帶往火車站，Nacu 則可能被留在冷藏庫。</p><button id="chapter6-next" onClick={()=>setChapter(7)}>進入最終章</button></section>}
-      {toast&&<button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
       <footer className="c6-note">族語內容為遊戲情境使用；正式發行前仍需由海岸阿美語使用者進行語境與發音校閱。</footer>
     </main>;
   };
 
   const ChapterSeven = () => {
     const evidence = [
-      {id:"forgery",n:"01",title:"偽造土地同意",text:"正本聲稱外婆親筆簽署，但住院紀錄證明她當天無法握筆。",role:"犯罪起點"},
-      {id:"meeting",n:"02",title:"改寫說明會紀錄",text:"開場明說不表決，會後摘要卻宣稱與會者一致同意。",role:"造假方法"},
-      {id:"phone",n:"03",title:"製造北上假路線",text:"手環留在外婆老家海岸，只有手機出現在北上列車。",role:"掩飾失蹤"},
-      {id:"location",n:"04",title:"冷藏庫定位附件",text:"錄音中的冷凍機與定位附件，共同指向園區辦公室後方冷藏庫。",role:"Nacu 下落"},
+      {id:"location",title:"冷藏庫定位附件",text:"錄音中的冷凍機與定位附件，共同指向園區辦公室後方冷藏庫。",role:"Nacu 下落"},
+      {id:"meeting",title:"改寫說明會紀錄",text:"開場明說不表決，會後摘要卻宣稱與會者一致同意。",role:"造假方法"},
+      {id:"forgery",title:"偽造土地同意",text:"正本聲稱外婆親筆簽署，但住院紀錄證明她當天無法握筆。",role:"犯罪起點"},
+      {id:"phone",title:"製造北上假路線",text:"手環留在外婆老家海岸，只有手機出現在北上列車。",role:"掩飾失蹤"},
     ];
     const allEvidence=finalEvidence.length===4;
     const addChain=(id:string)=>{if(allEvidence&&!finalChain.includes(id)&&!chapter7Solved)setFinalChain(old=>[...old,id]);};
@@ -399,11 +405,10 @@ export default function Home() {
       <header className="c7-header"><div><p>第七章・最終章</p><h1>名字留在海裡</h1></div><button onClick={()=>setChapter(6)}>返回第六章</button></header>
       <ChapterPhone chapter="最終章・緊急同步" message="四項證據已集中到手機；建立證據鏈後可同步送交三個收件人。"/>
       <ActionGuide done={chapter7Solved} title={!allEvidence?"檢查四項關鍵證據":!chapter7Solved?"依犯罪邏輯排列證據鏈":"證據鏈完整，可以採取行動"} detail={!allEvidence?`點擊四張證據卡，目前已檢查 ${finalEvidence.length}/4。`:!chapter7Solved?`依序點擊證據加入下方鏈條，目前排列 ${finalChain.length}/4。`:"使用結論區唯一的『同步送出證據』按鈕進入結局。"}/>
-      <section className="c7-board"><h2>案件總結（點擊以下案件）</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>{if(old.includes(item.id))return old;const next=[...old,item.id];if(next.length===4)showStepToast("四項案件已檢查！點擊前往證據鏈",".c7-chain");return next;});addChain(item.id)}} key={item.id}><i>{item.n}</i><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
-      <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:`步驟 ${i+1}`}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.n}・{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
+      <section className="c7-board"><h2>案件總結（點擊以下案件）</h2><div>{evidence.map(item=><button className={finalEvidence.includes(item.id)?"checked":""} onClick={()=>{setFinalEvidence(old=>{if(old.includes(item.id))return old;const next=[...old,item.id];if(next.length===4)showStepToast("四項案件已檢查！點擊前往證據鏈",".c7-chain");return next;});addChain(item.id)}} key={item.id}><b>{item.title}</b><span>{item.text}</span>{finalEvidence.includes(item.id)&&<small>證據作用：{item.role}</small>}</button>)}</div></section>
+      <section className={`c7-chain ${allEvidence?"open":"locked"}`}><h2>證據鏈</h2><p>{allEvidence?"依照『犯罪起點 → 造假方法 → 掩飾失蹤 → 找到下落』排列。":"先檢查全部證據卡。"}</p><div>{[0,1,2,3].map((i)=><span key={i}>{finalChain[i]?evidence.find(e=>e.id===finalChain[i])?.title:"等待放入證據"}{i<3&&<i>→</i>}</span>)}</div>{allEvidence&&<section className="c7-pool">{evidence.map(item=><button disabled={finalChain.includes(item.id)||chapter7Solved} onClick={()=>addChain(item.id)} key={item.id}>{item.title}</button>)}</section>}<footer><button onClick={()=>setFinalChain([])}>清除重排</button><button disabled={finalChain.length!==4} onClick={checkChain}>驗證證據鏈</button></footer></section>
       <aside className="c7-hint"><b>需要提示嗎？</b><p>{chapter7Hint?hints[chapter7Hint-1]:"答錯不扣分；提示會逐步說明證據鏈的邏輯。"}</p><button onClick={()=>setChapter7Hint(n=>Math.min(3,n+1))}>{chapter7Hint<3?`查看提示 ${chapter7Hint+1}`:"完整提示已顯示"}</button></aside>
       {chapter7Solved&&<section className="c7-ready"><p>最終推理成立</p><h2>這不是單一份錯誤文件，而是一條完整的犯罪行動。</h2><p>土地同意遭偽造，說明會紀錄被改寫；Nacu 發現後受到控制，手機則被放上北上列車製造離開台東的假象。定位附件指向工程辦公室後方冷藏庫。</p><button id="chapter7-next" onClick={()=>setGameEnding(true)}>同步送出證據</button></section>}
-      {toast&&<button className="v2-toast" onClick={openToastTarget}>{toast}<small>{toastTarget ? "點擊前往指定步驟" : "點擊關閉・5 秒後自動消失"}</small></button>}
     </main>;
   };
 

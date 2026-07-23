@@ -132,6 +132,14 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
   .v2-hint{position:fixed;left:22px;top:280px;z-index:24;width:300px;max-height:calc(100vh - 300px);overflow:auto;margin:0;padding:13px;border:4px solid #173b46;background:#e9f5e9;box-shadow:7px 7px 0 #6b9791}
   .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-left:340px}
 }
+@media(min-width:1300px){
+  .c2-shell,.c3-shell,.c4-shell,.c5-shell,.c6-shell,.c7-shell{padding-right:290px}
+  .c2-puzzle aside,.c3-hint,.c4-hint,.c5-hint,.c6-hint,.c7-hint{
+    position:fixed;left:22px;top:245px;z-index:24;width:300px;max-height:calc(100vh - 265px);
+    overflow:auto;margin:0!important;padding:14px!important;border:4px solid #173b46!important;
+    background:#fff4cf!important;box-shadow:7px 7px 0 #6b9791!important
+  }
+}
 
 /* Medium-width screens: stack investigation content so no puzzle controls sit off-screen. */
 @media(min-width:901px) and (max-width:1299px){
@@ -154,6 +162,8 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .chapter-phone header,.chapter-phone footer{display:flex;justify-content:space-between;padding:16px 12px 7px;background:#173b46;color:#fff4cf;font-size:11px}.chapter-phone footer{justify-content:center;padding:5px}
 .chapter-phone section{margin:10px;padding:12px;border:3px solid #173b46;background:#fff8dc;box-shadow:3px 3px 0 #f2ad55}
 .chapter-phone small,.chapter-phone strong,.chapter-phone i{display:block}.chapter-phone small{color:#a64f39;font-weight:900}.chapter-phone strong{margin:7px 0;font-size:15px}.chapter-phone p{margin:0 0 9px;font-size:12px;line-height:1.55}.chapter-phone i{padding:6px;background:#d9eee8;font-size:10px;font-style:normal;color:#31575e}
+.chapter-phone.has-step-notice{cursor:pointer;outline:5px solid #ffe183;outline-offset:3px}
+.chapter-phone.has-step-notice section{background:#fff4cf}.chapter-phone.has-step-notice p{font-size:13px;font-weight:900;color:#173b46}
 @keyframes chapterPhoneIn{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:none}}
 
 /* Chapter one uses the empty canvas: a fuller phone silhouette and a top-right mission board. */
@@ -179,6 +189,11 @@ body,button{font-family:"Lucida Console","Courier New","Noto Sans TC",monospace}
 .c5-clips>button:last-child{border-bottom:0!important}.c5-clips>button:hover{background:rgba(255,225,92,.22)!important}.c5-clips>button.active{outline:4px solid #e6755d;outline-offset:-4px;background:rgba(255,255,255,.7)!important}
 .c5-clips blockquote{position:relative;z-index:1;margin:10px 0!important;padding:4px 6px!important;border:0!important;background:linear-gradient(transparent 18%,rgba(255,224,79,.78) 18% 88%,transparent 88%)!important;color:#173b46;font-size:16px;font-weight:900;line-height:1.75;transform:rotate(-.25deg)}
 .c5-clips small{padding:8px 10px;border-left:4px solid #e6755d;background:rgba(255,255,255,.72);font-family:"Lucida Console","Courier New",monospace}
+.c5-clips time{font-size:19px!important;color:#a23f2f!important}.c5-clips b{font-size:17px;color:#173b46}
+.c5-clips span{font-size:14px!important;color:#31575e!important;font-weight:700}
+.c5-clips small{font-size:13px!important;color:#173b46!important;font-weight:700;line-height:1.65!important}
+.c5-clips blockquote{font-size:17px!important;color:#0d2d36!important}
+.c7-board button{grid-template-columns:1fr}.c7-board button b{font-size:16px}.c7-board button span,.c7-board button small{grid-column:1}
 
 @media(max-width:900px){
   .chapter-phone{position:relative;right:auto;bottom:auto;width:min(360px,100%);margin:12px auto 18px;border-radius:18px;animation:none}
