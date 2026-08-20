@@ -8,10 +8,12 @@ type Photo = "ticket" | "home" | "box";
 type Clue = "return" | "hospital" | "box" | "date";
 type CoastWord = "loma’" | "sasingaran" | "fawahan" | "fadahong";
 
+const assetUrl = (name: string) => `${(import.meta as any).env?.BASE_URL ?? "/"}${name}`;
+
 const photos: Record<Photo, { src: string; title: string; date: string; caption: string }> = {
-  ticket: { src: "/album-ticket.png", title: "返鄉車票", date: "6 月 20 日", caption: "台北 → 台東，09:40 抵達" },
-  home: { src: "/album-home.png", title: "海邊老家", date: "6 月 21 日", caption: "屋子比記憶裡小，海還是一樣近。" },
-  box: { src: "/album-box.png", title: "藍色鐵盒", date: "6 月 22 日", caption: "先分類，等阿姨回來。" },
+  ticket: { src: assetUrl("album-ticket.png"), title: "返鄉車票", date: "6 月 20 日", caption: "台北 → 台東，09:40 抵達" },
+  home: { src: assetUrl("album-home.png"), title: "海邊老家", date: "6 月 21 日", caption: "屋子比記憶裡小，海還是一樣近。" },
+  box: { src: assetUrl("album-box.png"), title: "藍色鐵盒", date: "6 月 22 日", caption: "先分類，等阿姨回來。" },
 };
 
 const clueNames: Record<Clue, string> = {
